@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 100,
+  "source_file_count": 102,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "81d9dd099ad3b8d5ebed5a7d24c9be25638601e0",
@@ -39,9 +39,9 @@
       "mode": "100644"
     },
     "deploy/datadog/README.md": {
-      "sha": "e57e95017c9b7243a20d908dad7369b44a4c8536",
+      "sha": "8f27041041eb7930db03cef5262095c5708cd61f",
       "mode": "100644",
-      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated. 2026-12-11: document the operator-only Datadog dashboard setup runbook, which defaults to plan."
     },
     "deploy/datadog/ayahos-dashboard.json": {
       "sha": "4f47f87f0654445051d47870e76b5e9eb8dfd037",
@@ -412,6 +412,14 @@
     "deploy/datadog/tests/test_monitors.py": {
       "sha": "42ac44bbe6b8dc543775df71247e887b2212522c",
       "mode": "100644"
+    },
+    ".octopus/runbooks/datadog-dashboard-setup.ocl": {
+      "sha": "ec7bc7c914483477a3a67f4534a658c2a6e01dba",
+      "mode": "100644"
+    },
+    "scripts/octopus/run-datadog-monitors.sh": {
+      "sha": "4f66705f3200e75c376076bce4f7a75bced15e58",
+      "mode": "100755"
     }
   }
 }
