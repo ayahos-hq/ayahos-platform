@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 100,
+  "source_file_count": 102,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "81d9dd099ad3b8d5ebed5a7d24c9be25638601e0",
@@ -12,6 +12,10 @@
     },
     ".octopus/deployment_settings.ocl": {
       "sha": "6a34788e19bdf729ebc5f2c2adf98fa4b5fec0fc",
+      "mode": "100644"
+    },
+    ".octopus/runbooks/datadog-dashboard-setup.ocl": {
+      "sha": "ec7bc7c914483477a3a67f4534a658c2a6e01dba",
       "mode": "100644"
     },
     ".octopus/schema_version.ocl": {
@@ -39,7 +43,7 @@
       "mode": "100644"
     },
     "deploy/datadog/README.md": {
-      "sha": "70c0c936587df9a838312d5357c6cb781dd33c74",
+      "sha": "f6d9864a0953abe512f738d5ea42f89d042d0956",
       "mode": "100644"
     },
     "deploy/datadog/ayahos-dashboard.json": {
@@ -293,6 +297,10 @@
     "scripts/db/test_rehearse_recovery.py": {
       "sha": "ba7fca942f7f9e9cf1ad3106eef772ca11a5b6aa",
       "mode": "100644"
+    },
+    "scripts/octopus/run-datadog-monitors.sh": {
+      "sha": "4f66705f3200e75c376076bce4f7a75bced15e58",
+      "mode": "100755"
     },
     "scripts/octopus/run-hq-offline-tests.sh": {
       "sha": "e10a05be9567c522604ab18c665f015783b1a3ee",
