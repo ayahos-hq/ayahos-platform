@@ -1,0 +1,34 @@
+[
+  {
+    "name": "[AyahOS] Chat has no route to a model",
+    "type": "query alert",
+    "query": "sum(last_10m):sum:goblin.dual_lineage.cognition.incidents{env:production AND service:goblin-dual-lineage-api AND outcome IN (no_streaming_route,no_execution_route)}.as_count() > 0",
+    "message": "A request failed because no model route was available. For public chat this usually means node-001 is offline, stale or busy. Check the node agent, the Oracle relay and llama-swap.",
+    "tags": ["ayahos-managed:monitors-v1", "env:production", "service:goblin-dual-lineage-api"],
+    "options": {"thresholds": {"critical": 0}, "notify_no_data": false, "include_tags": true}
+  },
+  {
+    "name": "[AyahOS] Requests are failing",
+    "type": "query alert",
+    "query": "sum(last_15m):sum:goblin.dual_lineage.cognition.incidents{env:production AND service:goblin-dual-lineage-api AND status IN (failed,exception)}.as_count() > 2",
+    "message": "Three or more requests failed in 15 minutes. Open the control view in Admin and check recent incidents.",
+    "tags": ["ayahos-managed:monitors-v1", "env:production", "service:goblin-dual-lineage-api"],
+    "options": {"thresholds": {"critical": 2}, "notify_no_data": false, "include_tags": true}
+  },
+  {
+    "name": "[AyahOS] Model provider errors",
+    "type": "query alert",
+    "query": "sum(last_15m):sum:goblin.dual_lineage.providers.errors{env:production AND service:goblin-dual-lineage-api}.as_count() > 2",
+    "message": "Three or more model provider errors in 15 minutes. Check provider health, credentials and quota.",
+    "tags": ["ayahos-managed:monitors-v1", "env:production", "service:goblin-dual-lineage-api"],
+    "options": {"thresholds": {"critical": 2}, "notify_no_data": false, "include_tags": true}
+  },
+  {
+    "name": "[AyahOS] Model provider timeouts",
+    "type": "query alert",
+    "query": "sum(last_15m):sum:goblin.dual_lineage.providers.timeouts{env:production AND service:goblin-dual-lineage-api}.as_count() > 2",
+    "message": "Three or more model provider timeouts in 15 minutes. Check provider latency and node load.",
+    "tags": ["ayahos-managed:monitors-v1", "env:production", "service:goblin-dual-lineage-api"],
+    "options": {"thresholds": {"critical": 2}, "notify_no_data": false, "include_tags": true}
+  }
+]

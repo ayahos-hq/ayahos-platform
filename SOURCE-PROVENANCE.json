@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 97,
+  "source_file_count": 100,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "81d9dd099ad3b8d5ebed5a7d24c9be25638601e0",
@@ -39,7 +39,7 @@
       "mode": "100644"
     },
     "deploy/datadog/README.md": {
-      "sha": "6702d6d14b0fe3882536acd377cca61da3f880a6",
+      "sha": "70c0c936587df9a838312d5357c6cb781dd33c74",
       "mode": "100644"
     },
     "deploy/datadog/ayahos-dashboard.json": {
@@ -392,6 +392,18 @@
     },
     "deploy/observability_fly/README.md": {
       "sha": "899bf804078488ac95ffe762d10a60e63e15f86d",
+      "mode": "100644"
+    },
+    "deploy/datadog/monitors.json": {
+      "sha": "842421785967524d1165e43a577b4a497634d9b2",
+      "mode": "100644"
+    },
+    "deploy/datadog/monitors.py": {
+      "sha": "80c031ffa877c909023d67d91c68fca3f0f5061c",
+      "mode": "100644"
+    },
+    "deploy/datadog/tests/test_monitors.py": {
+      "sha": "42ac44bbe6b8dc543775df71247e887b2212522c",
       "mode": "100644"
     }
   }
