@@ -1,5 +1,18 @@
 # Platform extraction acceptance gates
 
+> **Status update 2026-12-10:** The migration is complete and the `ayahos-hq`
+> repositories are canonical (confirmed 2026-11-13); the monorepo is
+> legacy/reference only. Production runs from the HQ repos: core on Fly via
+> the Octopus "AyahOS HQ Core Fly Release" lane (exact-SHA provenance, AI
+> approval attestation, canary, served-SHA verification; releases through
+> 0.0.21), site on Cloudflare Pages, admin on Fly. Authenticated live smoke
+> is proven. `release-manifest.json` was refreshed to a production-current
+> candidate snapshot on 2026-12-10 and remains fail-closed by design: the
+> offline verifier rejects attested live acceptance until independently
+> produced and verified. Genuinely still pending: database restore
+> rehearsal, rollback rehearsal, independent artifact builds/digests. The
+> original gate text below is retained as history.
+
 The original monorepo is canonical until all explicit gates pass. This snapshot never modifies a live Octopus project.
 
 1. **Integrity and privacy:** Verify 66 tracked platform source blobs and their Git modes; audit any executable/script edits and scan for accidental credentials. Example .env templates have empty values. Never move existing secret values into Git.
