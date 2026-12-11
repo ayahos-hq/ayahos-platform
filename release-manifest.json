@@ -75,7 +75,17 @@
       "ayahos-platform": "No deployed artifact (verification/docs repo).",
       "ayahos-workloads": "No deployed artifact pinned in this snapshot.",
       "status_note": "Digests attest what is running. artifact_contract_status remains pending-independent-build: no second-builder reproducible-build comparison has been done, and bit-identical rebuilds are not guaranteed by the current Dockerfiles."
-    }
+    },
+    "independent_build": {
+      "date_utc": "2026-12-11T05:33:00Z",
+      "component": "ayahos-core",
+      "source_sha": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5",
+      "method": "flyctl deploy --build-only --push --remote-only, Dockerfile.fly, RELEASE_SHA=f3eb242..., image label independent-rehearsal-f3eb242",
+      "independent_digest": "sha256:284cbf69177f5101ab5c423addb2e5333dff98ab0f26ad278ca03a6a49535b07",
+      "running_digest": "sha256:6503c26ca0fd43757002c0435a94996b2149194b776979aa5a9ffc66f9e9a626",
+      "result": "Independent build from the exact pinned SHA succeeds and carries the correct OCI revision label, but the digest differs from the running image: builds are not bit-reproducible today (pip install layer). artifact_contract_status therefore remains pending-independent-build until reproducible builds (hash-pinned deps + deterministic timestamps) land."
+    },
+    "mains_ahead_of_snapshot": "As of 2026-12-11T05:33Z, ayahos-core main 5832eaf and ayahos-site main 57721d8 are ahead of the production-serving pins in this snapshot (core f3eb242, site 1e0a6b6). Pins intentionally track production, not main; refresh after next production deploy."
   },
   "release_id": "hq-candidate-20261210-production-current",
   "release_status": "candidate",
