@@ -52,7 +52,7 @@ uptime check.
 `ayahos-dashboard.json` covers production request counts, sampled latency, incidents,
 interrupts, provider errors/timeouts, bounded response feedback by rating, and advisory
 learning readiness. It uses the metric names already emitted by the Python API. Its
-fixed scope is `env:production,service:goblin-dual-lineage-api`.
+fixed scope is `env:production,service:dual-lineage-api`.
 
 ## Credentials and deployment
 
@@ -67,7 +67,7 @@ Store `DD_API_KEY` and `DD_APP_KEY` as sensitive variables in the **operator dep
 context in Octopus**, scoped to the Datadog setup runbook. Keep them out of ordinary
 PR verification jobs. The Render API service separately needs `DD_API_KEY` to emit
 telemetry; it does not need `DD_APP_KEY`. Its configured tags should be
-`DD_ENV=production`, `DD_SERVICE=goblin-dual-lineage-api`, and `DD_SITE=datadoghq.com`.
+`DD_ENV=production`, `DD_SERVICE=dual-lineage-api`, and `DD_SITE=datadoghq.com`.
 Secret values must never appear in repository files, chat, artifacts, or logs.
 
 ## Repeatable commands

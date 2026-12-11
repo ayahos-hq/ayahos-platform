@@ -61,13 +61,13 @@
       "health_path": "/api/build",
       "runtime_identity_path": "/api/runtime",
       "environment_contract": [
-        "GOBLIN_DEPLOYMENT_ROLE",
-        "NEXT_PUBLIC_GOBLIN_DEPLOYMENT_ROLE",
-        "GOBLIN_API_BASE_URL",
-        "GOBLIN_API_KEY",
-        "GOBLIN_REVIEW_ACCESS_TOKEN",
-        "GOBLIN_OPERATOR_SECRET",
-        "GOBLIN_CONTROL_MUTATIONS_ENABLED"
+        "AYAHOS_DEPLOYMENT_ROLE",
+        "NEXT_PUBLIC_AYAHOS_DEPLOYMENT_ROLE",
+        "AYAHOS_API_BASE_URL",
+        "DUAL_LINEAGE_RUNTIME_API_KEY",
+        "AYAHOS_REVIEW_ACCESS_TOKEN",
+        "DUAL_LINEAGE_NODE_OPERATOR_SECRET",
+        "AYAHOS_CONTROL_MUTATIONS_ENABLED"
       ]
     },
     {

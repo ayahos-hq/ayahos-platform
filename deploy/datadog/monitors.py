@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 
 DEFINITIONS = Path(__file__).with_name("monitors.json")
 MARKER = "ayahos-managed:monitors-v1"
-SCOPE = ("env:production", "service:goblin-dual-lineage-api")
+SCOPE = ("env:production", "service:dual-lineage-api")
 FIELDS = ("name", "type", "query", "message", "tags", "options")
 # Keys are only ever sent to a known Datadog host.
 SITES = frozenset(
