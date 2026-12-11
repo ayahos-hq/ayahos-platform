@@ -61,7 +61,12 @@
     "snapshot_utc": "2026-12-11T04:43:00Z",
     "source_commit_semantics": "source_commit pins the production-serving ayahos-core commit at snapshot time. The ayahos-hq repositories are canonical (migration confirmed complete 2026-11-13); fuaadabdullah/AyahOS_Dual_Lineage is legacy/reference only and no longer the source authority.",
     "status": "production-current-snapshot",
-    "supersedes": "hq-candidate-20261024-safety-refresh-no-cutover"
+    "supersedes": "hq-candidate-20261024-safety-refresh-no-cutover",
+    "drift_audit_path": "docs/release-candidates/hq-snapshot-20261210-production-current.json",
+    "drift_audit_summary": {
+      "note": "October monorepo drift counts superseded; HQ repos canonical, no monorepo drift measured for the 2026-12-10 snapshot.",
+      "superseded_report": "docs/release-candidates/hq-drift-20261024-linux-source-refresh.json"
+    }
   },
   "release_id": "hq-candidate-20261210-production-current",
   "release_status": "candidate",
