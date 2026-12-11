@@ -117,7 +117,13 @@ class ExactHqCheckoutTests(unittest.TestCase):
         path = self.workspace / "ayahos-site"
         external = self.root / "external"
         path.rename(external)
-        path.symlink_to(external, target_is_directory=True)
+        try:
+            path.symlink_to(external, target_is_directory=True)
+        except OSError as error:
+            # Windows denies symlink creation unless the process has that privilege.
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("symlink creation requires a privilege this Windows account lacks")
+            raise
         with self.assertRaisesRegex(ValueError, "outside workspace"):
             self.verify()
 
