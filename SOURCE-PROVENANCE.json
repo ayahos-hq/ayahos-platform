@@ -39,12 +39,14 @@
       "mode": "100644"
     },
     "deploy/datadog/README.md": {
-      "sha": "70c0c936587df9a838312d5357c6cb781dd33c74",
-      "mode": "100644"
+      "sha": "e57e95017c9b7243a20d908dad7369b44a4c8536",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/datadog/ayahos-dashboard.json": {
-      "sha": "4300ac78982d0fda011d5ee10c2521ebb78798d2",
-      "mode": "100644"
+      "sha": "4f47f87f0654445051d47870e76b5e9eb8dfd037",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/hq-verification-bridge/BUILD_COMMANDS.md": {
       "sha": "9f55a7fcdc4e070f56431823e6539e966d1d71e4",
@@ -151,8 +153,9 @@
       "mode": "100644"
     },
     "deploy/service-inventory.json": {
-      "sha": "0bdd280fca4064d5cb8d92311dead1dc7eff267c",
-      "mode": "100644"
+      "sha": "3d5e7ab1f4de1a937f1d8084a5ecd6b6a482f7b7",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "docs/infrastructure/cloudflare-agent-setup.md": {
       "sha": "889ec140646f99cfd53ac61eb6d901390fbb433a",
@@ -227,8 +230,9 @@
       "mode": "100644"
     },
     "scripts/ci/deployable-container-smoke.sh": {
-      "sha": "fc50e51472658c1db8ddace0ba140dd0022f0a03",
-      "mode": "100644"
+      "sha": "2b41ecdc6d335752f7c3c1095a5b9b9789d43a3a",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "scripts/ci/live-release.sh": {
       "sha": "06c9f27dcecedbfb3dd15ab2447ad265f4c00275",
@@ -335,8 +339,9 @@
       "mode": "100644"
     },
     "deploy/observability_staging/smoke.py": {
-      "sha": "a246156c70ea8b4a4720ab5846c8d03a5cafb7c8",
-      "mode": "100644"
+      "sha": "e11dc1999655f5407416fbd16d6a55d562457d52",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/observability_staging/README.md": {
       "sha": "ec404aae3a7dfc8c6c7a8f94e0443b14e1388d12",
@@ -395,12 +400,14 @@
       "mode": "100644"
     },
     "deploy/datadog/monitors.json": {
-      "sha": "842421785967524d1165e43a577b4a497634d9b2",
-      "mode": "100644"
+      "sha": "f63747bed561ee79cdbd8b48bb077f119ad5b6d1",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/datadog/monitors.py": {
-      "sha": "80c031ffa877c909023d67d91c68fca3f0f5061c",
-      "mode": "100644"
+      "sha": "e9fd7b0a859e697378c8456ae4b5fb34494434eb",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/datadog/tests/test_monitors.py": {
       "sha": "42ac44bbe6b8dc543775df71247e887b2212522c",
