@@ -13,13 +13,13 @@
   },
   "components": {
     "ayahos-admin": {
-      "artifact_sha256": null,
+      "artifact_sha256": "8e70caf906c2a09b96f2997c7f90e2cfa6d012a1f6c6722b914e9ec76de8acf3",
       "git_sha": "4e57f600dcf95a0000edeeee221b5b45c8bb542b",
       "repository": "ayahos-hq/ayahos-admin",
       "source_commit": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5"
     },
     "ayahos-core": {
-      "artifact_sha256": null,
+      "artifact_sha256": "6503c26ca0fd43757002c0435a94996b2149194b776979aa5a9ffc66f9e9a626",
       "git_sha": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5",
       "repository": "ayahos-hq/ayahos-core",
       "source_commit": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5"
@@ -66,6 +66,15 @@
     "drift_audit_summary": {
       "note": "October monorepo drift counts superseded; HQ repos canonical, no monorepo drift measured for the 2026-12-10 snapshot.",
       "superseded_report": "docs/release-candidates/hq-drift-20261024-linux-source-refresh.json"
+    },
+    "artifact_digests": {
+      "recorded_utc": "2026-12-11T05:26:00Z",
+      "ayahos-core": "Running Fly image registry.fly.io/ayahos-control-api digest sha256:6503c26c..., OCI revision label f3eb242a84c2cb282ef5880fcf77e140bbfc53f5 matches manifest pin. Built by Octopus lane from exact SHA.",
+      "ayahos-admin": "Running Fly image registry.fly.io/ayahos-admin digest sha256:8e70caf9... (no OCI revision label on image).",
+      "ayahos-site": "Cloudflare Pages deployment; no sha256 artifact digest available from Pages. Build identity 1e0a6b6/main/cloudflare-pages verified via /api/build.",
+      "ayahos-platform": "No deployed artifact (verification/docs repo).",
+      "ayahos-workloads": "No deployed artifact pinned in this snapshot.",
+      "status_note": "Digests attest what is running. artifact_contract_status remains pending-independent-build: no second-builder reproducible-build comparison has been done, and bit-identical rebuilds are not guaranteed by the current Dockerfiles."
     }
   },
   "release_id": "hq-candidate-20261210-production-current",
