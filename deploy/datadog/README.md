@@ -45,6 +45,14 @@ python3 deploy/datadog/monitors.py apply      # operator only
 `monitors_write`) and `DD_MONITOR_NOTIFY`, the handle to alert. `apply` changes only
 monitors tagged `ayahos-managed:monitors-v1`.
 
+In Octopus, the three values live as **sensitive variables on the AyahOS HQ
+Verification project** (Spaces-1), set 2026-12-10 from dedicated Datadog keys
+named `ayahos-octopus-datadog`. The operator runbook **Datadog dashboard setup**
+(`.octopus/runbooks/datadog-dashboard-setup.ocl`) runs the monitor publisher via
+`scripts/octopus/run-datadog-monitors.sh` (`DD_MONITORS_MODE`, default `plan`)
+and then the dashboard lane (`DD_DASHBOARD_MODE`, default `plan`). Neither step
+runs automatically; both are operator-triggered only.
+
 **Not covered:** these fire only when a request reaches Core and fails. If the API
 itself is down, or nobody sends a request, nothing fires; that needs an external
 uptime check.

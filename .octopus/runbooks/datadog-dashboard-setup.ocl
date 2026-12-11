@@ -1,0 +1,56 @@
+name = "Datadog dashboard setup"
+cancel_queued_tasks = false
+cancel_running_tasks = false
+default_guided_failure_mode = "Off"
+description = "Operator-only Datadog setup lane. Step 1 publishes the alert monitors from deploy/datadog/monitors.py (DD_MONITORS_MODE, default plan). Step 2 runs the dashboard lane scripts/ci/octopus_verify.sh datadog (DD_DASHBOARD_MODE, default plan). Both read DD_API_KEY, DD_APP_KEY and DD_MONITOR_NOTIFY from this project's sensitive variables; values never come from git."
+
+connectivity_policy {
+    allow_deployments_to_no_targets = true
+}
+
+run_retention_policy {
+    type = "Default"
+}
+
+process {
+    step "datadog-monitors" {
+        name = "Datadog alert monitors (validate/plan/apply)"
+        action {
+            action_type = "Octopus.Script"
+            is_required = true
+            properties = {
+                Octopus.Action.GitRepository.Source = "Project"
+                Octopus.Action.RunOnServer = "true"
+                Octopus.Action.Script.ScriptFileName = "scripts/octopus/run-datadog-monitors.sh"
+                Octopus.Action.Script.ScriptSource = "GitRepository"
+                Octopus.Action.ExecutionTimeout.Minutes = "8"
+            }
+            worker_pool = "hosted-ubuntu"
+            container {
+                feed = "docker-hub-public"
+                image = "octopusdeploy/worker-tools:6.6.5-ubuntu.24.04"
+            }
+        }
+    }
+
+    step "datadog-dashboard" {
+        name = "Datadog dashboard (plan/apply/check)"
+        action {
+            action_type = "Octopus.Script"
+            is_required = true
+            properties = {
+                Octopus.Action.GitRepository.Source = "Project"
+                Octopus.Action.RunOnServer = "true"
+                Octopus.Action.Script.ScriptFileName = "scripts/ci/octopus_verify.sh"
+                Octopus.Action.Script.ScriptParameters = "datadog"
+                Octopus.Action.Script.ScriptSource = "GitRepository"
+                Octopus.Action.ExecutionTimeout.Minutes = "8"
+            }
+            worker_pool = "hosted-ubuntu"
+            container {
+                feed = "docker-hub-public"
+                image = "octopusdeploy/worker-tools:6.6.5-ubuntu.24.04"
+            }
+        }
+    }
+}
