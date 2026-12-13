@@ -3,7 +3,7 @@ variable "DD_MONITORS_MODE" {
         prompt {
             description = "Datadog alert monitors runbook mode: validate, plan (read-only, default) or apply (writes monitors to Datadog)."
             label = "DD_MONITORS_MODE"
-            required = true
+            required = false
         }
     }
 }
