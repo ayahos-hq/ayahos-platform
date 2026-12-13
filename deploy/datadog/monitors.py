@@ -64,6 +64,28 @@ def load(path: Path = DEFINITIONS) -> list[dict]:
     return monitors
 
 
+def _error_reason(exc: HTTPError) -> str:
+    """Datadog's own error strings (e.g. "Forbidden"), never the raw body: it can echo the request."""
+    try:
+        errors = json.loads(exc.read(2048).decode("utf-8", "replace")).get("errors")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    if not isinstance(errors, list):
+        return ""
+    texts = [str(e)[:120] for e in errors[:3] if isinstance(e, str)]
+    return f" ({'; '.join(texts)})" if texts else ""
+
+
+def check_credentials(api) -> None:
+    """Tell a bad API key apart from a bad or under-scoped application key."""
+    try:
+        valid = api.request("GET", "/api/v1/validate").get("valid")
+    except MonitorError as exc:
+        raise MonitorError(f"DD_API_KEY was rejected for this DD_SITE: {exc}") from None
+    if valid is not True:
+        raise MonitorError("DD_API_KEY was rejected for this DD_SITE")
+
+
 class Datadog:
     def __init__(self, api_key: str, app_key: str, site: str) -> None:
         if site not in SITES:
@@ -78,13 +100,13 @@ class Datadog:
     def request(self, method: str, path: str, body: dict | None = None):
         data = None if body is None else json.dumps(body).encode("utf-8")
         request = Request(self.base + path, data=data, headers=self.headers, method=method)
-        # Errors report status only: response bodies can echo request details.
         label = f"Datadog {method} {path.split('?')[0]}"
         try:
             with urlopen(request, timeout=20) as response:
                 return json.load(response)
         except HTTPError as exc:
-            raise MonitorError(f"{label} returned HTTP {exc.code}") from None
+            reason = _error_reason(exc)
+            raise MonitorError(f"{label} returned HTTP {exc.code}{reason}") from None
         except (URLError, TimeoutError, ValueError) as exc:
             raise MonitorError(f"{label} failed: {type(exc).__name__}") from None
 
@@ -147,7 +169,16 @@ def main(argv: list[str], env=os.environ) -> int:
         if not api_key or not app_key:
             raise MonitorError("DD_API_KEY and DD_APP_KEY are required")
         api = Datadog(api_key, app_key, env.get("DD_SITE") or "datadoghq.com")
-        changes = plan(api, monitors, env.get("DD_MONITOR_NOTIFY", ""))
+        check_credentials(api)
+        try:
+            changes = plan(api, monitors, env.get("DD_MONITOR_NOTIFY", ""))
+        except MonitorError as exc:
+            if "HTTP 403" not in str(exc):
+                raise
+            raise MonitorError(
+                f"{exc}: DD_API_KEY is valid, so DD_APP_KEY is revoked, from another org, "
+                "or lacks monitors_read/monitors_write"
+            ) from None
         if mode == "apply":
             apply(api, changes)
         for action, _, monitor in changes:

@@ -102,5 +102,57 @@ class MonitorTests(unittest.TestCase):
             monitors.Datadog("k", "a", "example.com")
 
 
+class _Answer:
+    def __init__(self, valid):
+        self.valid = valid
+        self.calls = []
+
+    def request(self, method, path, body=None):
+        self.calls.append(path)
+        if path == "/api/v1/validate":
+            return {"valid": self.valid}
+        raise monitors.MonitorError("Datadog GET /api/v1/monitor returned HTTP 403 (Forbidden)")
+
+
+class CredentialTests(unittest.TestCase):
+    def test_error_reason_keeps_only_datadog_error_strings(self):
+        import io
+        from urllib.error import HTTPError
+        body = b'{"errors": ["Forbidden"], "request": "DD-APPLICATION-KEY: secret"}'
+        exc = HTTPError("https://api.datadoghq.com/x", 403, "Forbidden", {}, io.BytesIO(body))
+        reason = monitors._error_reason(exc)
+        self.assertEqual(reason, " (Forbidden)")
+        self.assertNotIn("secret", reason)
+
+    def test_error_reason_tolerates_non_json(self):
+        import io
+        from urllib.error import HTTPError
+        exc = HTTPError("https://api.datadoghq.com/x", 403, "Forbidden", {}, io.BytesIO(b"<html>"))
+        self.assertEqual(monitors._error_reason(exc), "")
+
+    def test_invalid_api_key_is_named(self):
+        with self.assertRaisesRegex(monitors.MonitorError, "DD_API_KEY was rejected"):
+            monitors.check_credentials(_Answer(False))
+
+    def test_valid_api_key_passes(self):
+        monitors.check_credentials(_Answer(True))
+
+    def test_403_after_valid_api_key_points_at_app_key(self):
+        api = _Answer(True)
+        env = {"DD_API_KEY": "k", "DD_APP_KEY": "a", "DD_MONITOR_NOTIFY": RECIPIENT}
+        original = monitors.Datadog
+        monitors.Datadog = lambda *a: api
+        try:
+            import contextlib, io
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = monitors.main(["plan"], env)
+        finally:
+            monitors.Datadog = original
+        self.assertEqual(code, 2)
+        self.assertIn("DD_APP_KEY", err.getvalue())
+        self.assertEqual(api.calls[0], "/api/v1/validate")
+
+
 if __name__ == "__main__":
     unittest.main()
