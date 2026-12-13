@@ -45,6 +45,18 @@ class MonitorTests(unittest.TestCase):
             path.write_text(json.dumps(broken), encoding="utf-8")
             return monitors.load(path)
 
+    def test_count_monitors_evaluate_missing_data_as_zero(self):
+        # A sparse incident count reports nothing when nothing fails. Without this,
+        # Datadog skips the evaluation and the monitor stays in Alert forever.
+        for monitor in self.definitions:
+            self.assertEqual(monitor["options"].get("on_missing_data"), "default", monitor["name"])
+            self.assertNotIn("notify_no_data", monitor["options"], monitor["name"])
+
+    def test_count_monitor_without_missing_data_rule_is_rejected(self):
+        options = {"thresholds": self.definitions[0]["options"]["thresholds"], "notify_no_data": False}
+        with self.assertRaises(monitors.MonitorError):
+            self.load_modified(options=options)
+
     def test_recipient_in_git_is_rejected(self):
         with self.assertRaises(monitors.MonitorError):
             self.load_modified(message="ping @someone@example.com")

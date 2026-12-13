@@ -53,7 +53,12 @@ def load(path: Path = DEFINITIONS) -> list[dict]:
             raise MonitorError(f"{name}: query must be scoped to production")
         if "@" in monitor["message"]:
             raise MonitorError(f"{name}: set recipients with DD_MONITOR_NOTIFY, not in git")
-        critical = monitor["options"]["thresholds"]["critical"]
+        # Incident counts are sparse: with no data Datadog skips the evaluation and keeps
+        # the last state, so an alert never clears. "default" evaluates missing as 0.
+        options = monitor["options"]
+        if options.get("on_missing_data") != "default" or "notify_no_data" in options:
+            raise MonitorError(f'{name}: count monitors need on_missing_data "default"')
+        critical = options["thresholds"]["critical"]
         if not monitor["query"].endswith(f"> {critical}"):
             raise MonitorError(f"{name}: query threshold and options.thresholds differ")
     return monitors
