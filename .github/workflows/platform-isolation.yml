@@ -80,6 +80,10 @@ jobs:
           printf '%s' "CI synthetic only, not a credential" > "$AYAHOS_GRAFANA_ADMIN_PASSWORD_FILE"
           python3 -m unittest discover -s deploy/observability_staging/tests -p 'test_*.py' -v
           python3 deploy/observability_staging/gate.py
+      - name: Verify Datadog monitor definitions and publisher (offline)
+        run: |
+          python3 -m unittest discover -s deploy/datadog/tests -p 'test_*.py' -v
+          python3 deploy/datadog/monitors.py validate
       - name: Setup Node 22 for dependency-free bridge tests
         uses: actions/setup-node@v4
         with:

@@ -65,7 +65,7 @@ def main() -> int:
                             "scope": {"name": "ayahos.staging.smoke"},
                             "metrics": [
                                 {
-                                    "name": "goblin.dual_lineage.cognition.requests",
+                                    "name": "dual_lineage.cognition.requests",
                                     "sum": {
                                         "aggregationTemporality": 1,
                                         "isMonotonic": True,
@@ -115,7 +115,7 @@ def main() -> int:
     }
     _post(COLLECTOR + "/v1/logs", log_payload)
 
-    promql = 'sum(goblin_dual_lineage_cognition_requests_total{service_name="' + name + '"})'
+    promql = 'sum(dual_lineage_cognition_requests_total{service_name="' + name + '"})'
     logql = 'sum(count_over_time({service_name="' + name + '"}[5m]))'
     prom_url = PROMETHEUS + "/api/v1/query?query=" + quote(promql)
     loki_url = LOKI + "/loki/api/v1/query?query=" + quote(logql)

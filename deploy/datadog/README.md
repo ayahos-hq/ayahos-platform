@@ -23,10 +23,44 @@
 > and is retained strictly for audit and rollback provenance. Core is now
 > canonically hosted on Fly.io; references to a live Render API are stale.
 
+## Alert monitors (until the OTLP cutover)
+
+Production still reports only to Datadog, so `monitors.json` defines the alerts for it.
+Retire them when OTLP alerting replaces Datadog.
+
+| Monitor | Fires when |
+|---|---|
+| Chat has no route to a model | any request finds no model route (10 min) |
+| Requests are failing | 3 or more failed requests (15 min) |
+| Model provider errors | 3 or more provider errors (15 min) |
+| Model provider timeouts | 3 or more provider timeouts (15 min) |
+
+```sh
+python3 deploy/datadog/monitors.py validate   # offline
+python3 deploy/datadog/monitors.py plan       # read-only
+python3 deploy/datadog/monitors.py apply      # operator only
+```
+
+`plan` and `apply` need `DD_API_KEY`, `DD_APP_KEY` (scopes `monitors_read`,
+`monitors_write`) and `DD_MONITOR_NOTIFY`, the handle to alert. `apply` changes only
+monitors tagged `ayahos-managed:monitors-v1`.
+
+In Octopus, the three values live as **sensitive variables on the AyahOS HQ
+Verification project** (Spaces-1), set 2026-12-10 from dedicated Datadog keys
+named `ayahos-octopus-datadog`. The operator runbook **Datadog dashboard setup**
+(`.octopus/runbooks/datadog-dashboard-setup.ocl`) runs the monitor publisher via
+`scripts/octopus/run-datadog-monitors.sh` (`DD_MONITORS_MODE`, default `plan`)
+and then the dashboard lane (`DD_DASHBOARD_MODE`, default `plan`). Neither step
+runs automatically; both are operator-triggered only.
+
+**Not covered:** these fire only when a request reaches Core and fails. If the API
+itself is down, or nobody sends a request, nothing fires; that needs an external
+uptime check.
+
 `ayahos-dashboard.json` covers production request counts, sampled latency, incidents,
 interrupts, provider errors/timeouts, bounded response feedback by rating, and advisory
 learning readiness. It uses the metric names already emitted by the Python API. Its
-fixed scope is `env:production,service:goblin-dual-lineage-api`.
+fixed scope is `env:production,service:dual-lineage-api`.
 
 ## Credentials and deployment
 
@@ -41,7 +75,7 @@ Store `DD_API_KEY` and `DD_APP_KEY` as sensitive variables in the **operator dep
 context in Octopus**, scoped to the Datadog setup runbook. Keep them out of ordinary
 PR verification jobs. The Render API service separately needs `DD_API_KEY` to emit
 telemetry; it does not need `DD_APP_KEY`. Its configured tags should be
-`DD_ENV=production`, `DD_SERVICE=goblin-dual-lineage-api`, and `DD_SITE=datadoghq.com`.
+`DD_ENV=production`, `DD_SERVICE=dual-lineage-api`, and `DD_SITE=datadoghq.com`.
 Secret values must never appear in repository files, chat, artifacts, or logs.
 
 ## Repeatable commands

@@ -4,8 +4,8 @@ set -euo pipefail
 # Build and boot the same root image used by the deployable Docker service.
 # This step intentionally runs on the Octopus host worker, where Docker is available;
 # it must not run inside the worker-tools execution container.
-image="goblin-dual-lineage:ci-${OCTOPUS_RELEASE_NUMBER:-local}-${RANDOM:-0}"
-name="goblin-dual-lineage-smoke-$$"
+image="dual-lineage:ci-${OCTOPUS_RELEASE_NUMBER:-local}-${RANDOM:-0}"
+name="dual-lineage-smoke-$$"
 
 cleanup() {
   docker rm -f "$name" >/dev/null 2>&1 || true

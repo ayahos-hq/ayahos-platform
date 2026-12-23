@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "audit_date_utc": "2026-12-11T04:43:00Z",
+  "audit_type": "production-current source snapshot (HQ canonical; monorepo legacy)",
+  "redacted_file_paths": true,
+  "cutover_ready": false,
+  "monorepo": {
+    "repository": "fuaadabdullah/AyahOS_Dual_Lineage",
+    "sha": null,
+    "note": "Legacy/reference only since 2026-11-13; no drift counts measured for this snapshot."
+  },
+  "components": {
+    "ayahos-site": {
+      "repository": "ayahos-hq/ayahos-site",
+      "head_sha": "1e0a6b6f23eb99cf5471f9d2901d36cea83d8832",
+      "manifest_sha": "1e0a6b6f23eb99cf5471f9d2901d36cea83d8832",
+      "head_matches_manifest": true
+    },
+    "ayahos-core": {
+      "repository": "ayahos-hq/ayahos-core",
+      "head_sha": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5",
+      "manifest_sha": "f3eb242a84c2cb282ef5880fcf77e140bbfc53f5",
+      "head_matches_manifest": true
+    },
+    "ayahos-admin": {
+      "repository": "ayahos-hq/ayahos-admin",
+      "head_sha": "4e57f600dcf95a0000edeeee221b5b45c8bb542b",
+      "manifest_sha": "4e57f600dcf95a0000edeeee221b5b45c8bb542b",
+      "head_matches_manifest": true
+    },
+    "ayahos-platform": {
+      "repository": "ayahos-hq/ayahos-platform",
+      "head_sha": "49340a3add80a56f91d1b55b870939ac75953c44",
+      "manifest_sha": "49340a3add80a56f91d1b55b870939ac75953c44",
+      "head_matches_manifest": true
+    },
+    "ayahos-workloads": {
+      "repository": "ayahos-hq/ayahos-workloads",
+      "head_sha": "8eec00112d0affd56d97f58db30817c07126572d",
+      "manifest_sha": "8eec00112d0affd56d97f58db30817c07126572d",
+      "head_matches_manifest": true
+    }
+  },
+  "scope_note": "Snapshot pins current HQ mains at 2026-12-10; core/site/admin SHAs verified serving in production. cutover_ready remains false: database restore rehearsal, rollback rehearsal, and independent artifact builds/digests are still pending. Source alignment is not cross-repository runtime acceptance."
+}

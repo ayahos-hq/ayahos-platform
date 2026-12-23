@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 97,
+  "source_file_count": 102,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "81d9dd099ad3b8d5ebed5a7d24c9be25638601e0",
@@ -19,8 +19,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "mode": "100644"
+      "sha": "50249300117b788ee60d2b081246062be0c4616b",
+      "mode": "100644",
+      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
@@ -39,12 +40,14 @@
       "mode": "100644"
     },
     "deploy/datadog/README.md": {
-      "sha": "6702d6d14b0fe3882536acd377cca61da3f880a6",
-      "mode": "100644"
+      "sha": "8f27041041eb7930db03cef5262095c5708cd61f",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated. 2026-12-11: document the operator-only Datadog dashboard setup runbook, which defaults to plan."
     },
     "deploy/datadog/ayahos-dashboard.json": {
-      "sha": "4300ac78982d0fda011d5ee10c2521ebb78798d2",
-      "mode": "100644"
+      "sha": "4f47f87f0654445051d47870e76b5e9eb8dfd037",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/hq-verification-bridge/BUILD_COMMANDS.md": {
       "sha": "9f55a7fcdc4e070f56431823e6539e966d1d71e4",
@@ -151,8 +154,9 @@
       "mode": "100644"
     },
     "deploy/service-inventory.json": {
-      "sha": "0bdd280fca4064d5cb8d92311dead1dc7eff267c",
-      "mode": "100644"
+      "sha": "3d5e7ab1f4de1a937f1d8084a5ecd6b6a482f7b7",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "docs/infrastructure/cloudflare-agent-setup.md": {
       "sha": "889ec140646f99cfd53ac61eb6d901390fbb433a",
@@ -227,8 +231,9 @@
       "mode": "100644"
     },
     "scripts/ci/deployable-container-smoke.sh": {
-      "sha": "fc50e51472658c1db8ddace0ba140dd0022f0a03",
-      "mode": "100644"
+      "sha": "2b41ecdc6d335752f7c3c1095a5b9b9789d43a3a",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "scripts/ci/live-release.sh": {
       "sha": "06c9f27dcecedbfb3dd15ab2447ad265f4c00275",
@@ -335,8 +340,9 @@
       "mode": "100644"
     },
     "deploy/observability_staging/smoke.py": {
-      "sha": "a246156c70ea8b4a4720ab5846c8d03a5cafb7c8",
-      "mode": "100644"
+      "sha": "e11dc1999655f5407416fbd16d6a55d562457d52",
+      "mode": "100644",
+      "reason": "2026-12-10: metric/service naming per Fuaad (no Goblin): goblin.dual_lineage->dual_lineage, service:goblin-dual-lineage-api->service:dual-lineage-api, admin env contract names updated."
     },
     "deploy/observability_staging/README.md": {
       "sha": "ec404aae3a7dfc8c6c7a8f94e0443b14e1388d12",
@@ -393,6 +399,30 @@
     "deploy/observability_fly/README.md": {
       "sha": "899bf804078488ac95ffe762d10a60e63e15f86d",
       "mode": "100644"
+    },
+    "deploy/datadog/monitors.json": {
+      "sha": "6fb97ef13b57cfc957ac1d2fd7263e49cd05a1da",
+      "mode": "100644",
+      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
+    },
+    "deploy/datadog/monitors.py": {
+      "sha": "edb9a6dfbb683f693f7fa0c98c03115ed34ade05",
+      "mode": "100644",
+      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
+    },
+    "deploy/datadog/tests/test_monitors.py": {
+      "sha": "7aec37c13b243e986dcc759f257d67d316f2b69f",
+      "mode": "100644",
+      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
+    },
+    ".octopus/runbooks/datadog-dashboard-setup.ocl": {
+      "sha": "ec7bc7c914483477a3a67f4534a658c2a6e01dba",
+      "mode": "100644"
+    },
+    "scripts/octopus/run-datadog-monitors.sh": {
+      "sha": "2326e53ab1fe594d85dfe2637375890a3f903b23",
+      "mode": "100755",
+      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
     }
   }
 }
