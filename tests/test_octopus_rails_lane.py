@@ -32,6 +32,10 @@ class OctopusRailsLaneTests(unittest.TestCase):
         self.assertIn("bin/ci", body)
         self.assertIn("HQ_GIT_READ_TOKEN is unset", body)
         self.assertNotIn("##octopus[", body)
+        # Read-only deploy-key path: pinned GitHub host key, strict checking.
+        self.assertIn("PRIVATE KEY", body)
+        self.assertIn("StrictHostKeyChecking=yes", body)
+        self.assertIn("git@github.com:ayahos-hq/ayahos-workloads.git", body)
 
     def test_bad_digest_argument_is_rejected(self):
         result = subprocess.run(
