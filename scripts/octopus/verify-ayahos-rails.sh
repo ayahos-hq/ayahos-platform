@@ -9,8 +9,10 @@
 # deploy anything, or touch a database.
 #
 # Required Octopus variable (sensitive, set server-side, never in git):
-#   HQ_GIT_READ_TOKEN — read-only GitHub token able to clone the private
-#   ayahos-hq/ayahos-workloads repository. Without it the clone fails closed.
+#   HQ_GIT_READ_TOKEN — read-only credential able to clone the private
+#   ayahos-hq/ayahos-workloads repository: either an SSH private key for a
+#   read-only deploy key on that repo (preferred, least privilege, no
+#   expiry) or an HTTPS GitHub token. Without it the clone fails closed.
 # Optional Octopus variable:
 #   AYAHOS_RAILS_WORKLOADS_SHA — exact workloads commit to verify
 #   (default: the Phase 1 merge commit). Candidate-scoped evidence: bump the
@@ -49,9 +51,29 @@ if [[ -n "${AYAHOS_WORKLOADS_SOURCE_DIR:-}" ]]; then
   cp -a "$AYAHOS_WORKLOADS_SOURCE_DIR" "$source_dir"
   rm -rf "$source_dir/apps/ayahos-rails/vendor/bundle" "$source_dir/apps/ayahos-rails/tmp" "$source_dir/apps/ayahos-rails/log"
 else
-  command -v git >/dev/null 2>&1 || fail "git unavailable in execution container"
   token="${HQ_GIT_READ_TOKEN:-$(octopus_var HQ_GIT_READ_TOKEN)}"
-  if [[ -n "$token" ]]; then
+  # Execution container (ruby slim) may lack git/ssh; install before clone.
+  if ! command -v git >/dev/null 2>&1 || { [[ "$token" == *"PRIVATE KEY"* ]] && ! command -v ssh >/dev/null 2>&1; }; then
+    if command -v apt-get >/dev/null 2>&1; then
+      apt-get update -qq
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+        git openssh-client >/dev/null
+    fi
+  fi
+  command -v git >/dev/null 2>&1 || fail "git unavailable in execution container"
+  if [[ "$token" == *"PRIVATE KEY"* ]]; then
+    # Read-only deploy key: key file in scratch (trap-deleted), GitHub host
+    # key pinned (api.github.com/meta ssh-ed25519), never argv or logs.
+    key_file="$scratch/deploy_key"
+    printf '%s\n' "$token" > "$key_file"
+    chmod 600 "$key_file"
+    printf 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n' \
+      > "$scratch/known_hosts"
+    GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$scratch/known_hosts" \
+      git clone --quiet --no-checkout git@github.com:ayahos-hq/ayahos-workloads.git "$source_dir" ||
+      fail "SSH clone of ayahos-hq/ayahos-workloads failed (check deploy key is read-only on that repo)"
+    rm -f "$key_file"
+  elif [[ -n "$token" ]]; then
     # Token travels via environment + credential helper, never argv or logs.
     HQ_GIT_READ_TOKEN="$token" git -c credential.helper='!f() { echo username=x-access-token; echo "password=$HQ_GIT_READ_TOKEN"; }; f' \
       clone --quiet --no-checkout https://github.com/ayahos-hq/ayahos-workloads.git "$source_dir" ||
@@ -60,6 +82,7 @@ else
     git clone --quiet --no-checkout https://github.com/ayahos-hq/ayahos-workloads.git "$source_dir" ||
       fail "clone failed and HQ_GIT_READ_TOKEN is unset: set it as a sensitive Octopus variable (read-only, ayahos-workloads)"
   fi
+  unset token
   git -C "$source_dir" checkout --detach --quiet "$WORKLOADS_SHA" ||
     fail "workloads SHA $WORKLOADS_SHA not found"
   actual="$(git -C "$source_dir" rev-parse HEAD)"
