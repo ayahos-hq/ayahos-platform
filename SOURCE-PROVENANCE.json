@@ -20,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "8394b7d2c47dc1c1e0e37c456116ff84993a655b",
+      "sha": "c3b01d9c4ac9498a964b37f0c4045acd2309bf23",
       "mode": "100644",
-      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
+      "reason": "2026-12-31: ayahos-rails verification lane; HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
