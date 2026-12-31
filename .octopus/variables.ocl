@@ -18,12 +18,5 @@ variable "AYAHOS_RAILS_WORKLOADS_SHA" {
     }
 }
 
-variable "HQ_GIT_READ_TOKEN" {
-    value "" {
-        prompt {
-            description = "Sensitive, server-side only: read-only GitHub token able to clone private ayahos-hq/ayahos-workloads for the ayahos-rails lane. Never commit a value."
-            label = "HQ_GIT_READ_TOKEN"
-            required = false
-        }
-    }
-}
+# HQ_GIT_READ_TOKEN is a sensitive variable stored server-side in the
+# Octopus database only (like DD_API_KEY); never declare a value in git.

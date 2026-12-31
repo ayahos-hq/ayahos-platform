@@ -20,9 +20,10 @@ class OctopusRailsLaneTests(unittest.TestCase):
 
     def test_variables_are_prompts_without_committed_secrets(self):
         self.assertIn('variable "AYAHOS_RAILS_WORKLOADS_SHA"', VARIABLES)
-        self.assertIn('variable "HQ_GIT_READ_TOKEN"', VARIABLES)
-        token_block = VARIABLES.split('variable "HQ_GIT_READ_TOKEN"', 1)[1]
-        self.assertIn('value ""', token_block)
+        # Sensitive token lives server-side in the Octopus database only
+        # (same pattern as DD_API_KEY); it must not be declared in git,
+        # where a String prompt would shadow the sensitive value.
+        self.assertNotIn('variable "HQ_GIT_READ_TOKEN"', VARIABLES)
 
     def test_script_is_executable_and_fail_closed(self):
         self.assertTrue(SCRIPT.stat().st_mode & 0o111)
