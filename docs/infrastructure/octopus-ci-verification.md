@@ -15,6 +15,7 @@ prevents false release acceptance.
 | ruby-control | `control` | Ruby gateway tests |
 | release-hardening | `release` | Mandatory release gates with no skipped tests |
 | deployable-container-smoke | — | Builds the root Dockerfile, boots the colocated Ruby/Python image, and exercises health plus RAG |
+| hq-rails-verification | `scripts/octopus/verify-ayahos-rails.sh` | Clones ayahos-workloads at `AYAHOS_RAILS_WORKLOADS_SHA` in a `ruby:4.0.10-slim` execution container, asserts the Ruby pin, runs `apps/ayahos-rails` `bin/ci` (RuboCop, bundler-audit, Brakeman, tests). Needs sensitive server-side variable `HQ_GIT_READ_TOKEN` (read-only clone of private workloads); no image build (no daemon), no deploy, no database, no approver (Development verification only) |
 
 All scripts resolve from the *Octopus project Git revision*, and all
 PostgreSQL tests are scoped to an ephemeral local database created inside

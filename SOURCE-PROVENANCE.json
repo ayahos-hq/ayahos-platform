@@ -4,11 +4,12 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 102,
+  "source_file_count": 103,
   "source_files": {
     ".octopus/deployment_process.ocl": {
-      "sha": "81d9dd099ad3b8d5ebed5a7d24c9be25638601e0",
-      "mode": "100644"
+      "sha": "8cf6e082c0ce1721ffb85d023ed1ee1f480e21ca",
+      "mode": "100644",
+      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
     },
     ".octopus/deployment_settings.ocl": {
       "sha": "6a34788e19bdf729ebc5f2c2adf98fa4b5fec0fc",
@@ -19,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "50249300117b788ee60d2b081246062be0c4616b",
+      "sha": "8394b7d2c47dc1c1e0e37c456116ff84993a655b",
       "mode": "100644",
-      "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
+      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
@@ -195,8 +196,9 @@
       "mode": "100644"
     },
     "docs/infrastructure/octopus-ci-verification.md": {
-      "sha": "1be930ef7b6ee3f8abc1be8c0b4eed244728c5e6",
-      "mode": "100644"
+      "sha": "ddd931f6e37a84ab095e3f255fbdae977ba78b2c",
+      "mode": "100644",
+      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
     },
     "docs/infrastructure/operational-collection.md": {
       "sha": "b7eb7def54954a951ecb12204d203eeacb00da14",
@@ -423,6 +425,11 @@
       "sha": "2326e53ab1fe594d85dfe2637375890a3f903b23",
       "mode": "100755",
       "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
+    },
+    "scripts/octopus/verify-ayahos-rails.sh": {
+      "sha": "483c146fc605309bc16b9dd0bad7f6863edd8e44",
+      "mode": "100755",
+      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
     }
   }
 }

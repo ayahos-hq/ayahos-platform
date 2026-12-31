@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Octopus verification lane for ayahos-workloads apps/ayahos-rails (ADR 0001).
+#
+# Runs in a ruby:4.0.10 execution container (see .octopus/deployment_process.ocl)
+# so this lane is the Ruby 4.0.10 runtime gate Phase 1 left unverified: it
+# clones ayahos-workloads at a pinned SHA, asserts the Ruby pin, installs the
+# bundle, and runs the app's bin/ci (RuboCop, bundler-audit, Brakeman, tests).
+# It does not build the Docker image (no daemon in the execution container),
+# deploy anything, or touch a database.
+#
+# Required Octopus variable (sensitive, set server-side, never in git):
+#   HQ_GIT_READ_TOKEN — read-only GitHub token able to clone the private
+#   ayahos-hq/ayahos-workloads repository. Without it the clone fails closed.
+# Optional Octopus variable:
+#   AYAHOS_RAILS_WORKLOADS_SHA — exact workloads commit to verify
+#   (default: the Phase 1 merge commit). Candidate-scoped evidence: bump the
+#   pin per candidate, exactly like release-manifest.json component pins.
+# Local proof override (not used by Octopus):
+#   AYAHOS_WORKLOADS_SOURCE_DIR — existing workloads checkout to verify in a
+#   scratch copy instead of cloning.
+#   AYAHOS_RAILS_ALLOW_RUBY_MISMATCH=1 — local toolchains older than the pin;
+#   never set this in Octopus.
+set -euo pipefail
+
+if [[ $# -gt 1 ]] || { [[ $# -eq 1 ]] && [[ ! "$1" =~ ^[0-9a-fA-F]{64}$ ]]; }; then
+  printf '%s\n' "Invalid Octopus source digest arguments" >&2
+  exit 2
+fi
+
+fail() { printf 'ayahos-rails lane: %s\n' "$*" >&2; exit 2; }
+
+octopus_var() {
+  if command -v get_octopusvariable >/dev/null 2>&1; then
+    get_octopusvariable "$1" 2>/dev/null || true
+  fi
+}
+
+WORKLOADS_SHA="${AYAHOS_RAILS_WORKLOADS_SHA:-$(octopus_var AYAHOS_RAILS_WORKLOADS_SHA)}"
+WORKLOADS_SHA="${WORKLOADS_SHA:-55aed6e1aeaa048ca975f3306baa42d9e514cdf3}"
+[[ "$WORKLOADS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "AYAHOS_RAILS_WORKLOADS_SHA must be a full 40-hex commit SHA"
+
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+source_dir="$scratch/ayahos-workloads"
+
+if [[ -n "${AYAHOS_WORKLOADS_SOURCE_DIR:-}" ]]; then
+  [[ -d "$AYAHOS_WORKLOADS_SOURCE_DIR/apps/ayahos-rails" ]] ||
+    fail "AYAHOS_WORKLOADS_SOURCE_DIR has no apps/ayahos-rails"
+  cp -a "$AYAHOS_WORKLOADS_SOURCE_DIR" "$source_dir"
+  rm -rf "$source_dir/apps/ayahos-rails/vendor/bundle" "$source_dir/apps/ayahos-rails/tmp" "$source_dir/apps/ayahos-rails/log"
+else
+  command -v git >/dev/null 2>&1 || fail "git unavailable in execution container"
+  token="${HQ_GIT_READ_TOKEN:-$(octopus_var HQ_GIT_READ_TOKEN)}"
+  if [[ -n "$token" ]]; then
+    # Token travels via environment + credential helper, never argv or logs.
+    HQ_GIT_READ_TOKEN="$token" git -c credential.helper='!f() { echo username=x-access-token; echo "password=$HQ_GIT_READ_TOKEN"; }; f' \
+      clone --quiet --no-checkout https://github.com/ayahos-hq/ayahos-workloads.git "$source_dir" ||
+      fail "clone of ayahos-hq/ayahos-workloads failed (check HQ_GIT_READ_TOKEN scope)"
+  else
+    git clone --quiet --no-checkout https://github.com/ayahos-hq/ayahos-workloads.git "$source_dir" ||
+      fail "clone failed and HQ_GIT_READ_TOKEN is unset: set it as a sensitive Octopus variable (read-only, ayahos-workloads)"
+  fi
+  git -C "$source_dir" checkout --detach --quiet "$WORKLOADS_SHA" ||
+    fail "workloads SHA $WORKLOADS_SHA not found"
+  actual="$(git -C "$source_dir" rev-parse HEAD)"
+  [[ "$actual" == "$WORKLOADS_SHA" ]] || fail "checked out $actual, expected $WORKLOADS_SHA"
+fi
+
+app_dir="$source_dir/apps/ayahos-rails"
+[[ -f "$app_dir/Gemfile" && -x "$app_dir/bin/ci" ]] || fail "apps/ayahos-rails missing Gemfile or bin/ci at $WORKLOADS_SHA"
+
+expected_ruby="$(tr -d '[:space:]' < "$app_dir/.ruby-version")"
+actual_ruby="$(ruby -e 'print RUBY_VERSION')"
+printf 'ayahos-rails lane: workloads %s, ruby %s (pin %s)\n' "$WORKLOADS_SHA" "$actual_ruby" "$expected_ruby"
+if [[ "$actual_ruby" != "$expected_ruby" && "${AYAHOS_RAILS_ALLOW_RUBY_MISMATCH:-}" != "1" ]]; then
+  fail "Ruby $actual_ruby does not match pin $expected_ruby; this lane must run the pinned runtime"
+fi
+
+# Native gems (puma, bootsnap) need a compiler; slim images lack one.
+if ! command -v make >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+    build-essential git pkg-config libyaml-dev >/dev/null
+fi
+
+cd "$app_dir"
+bundle config set --local path vendor/bundle
+bundle install --jobs 1
+bin/ci
+
+printf 'ayahos-rails lane PASSED for workloads %s on Ruby %s (bin/ci green; image build/deploy not covered)\n' \
+  "$WORKLOADS_SHA" "$actual_ruby"

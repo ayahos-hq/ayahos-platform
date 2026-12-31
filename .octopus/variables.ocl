@@ -7,3 +7,23 @@ variable "DD_MONITORS_MODE" {
         }
     }
 }
+
+variable "AYAHOS_RAILS_WORKLOADS_SHA" {
+    value "55aed6e1aeaa048ca975f3306baa42d9e514cdf3" {
+        prompt {
+            description = "Exact ayahos-workloads commit the ayahos-rails lane verifies (candidate-scoped pin; bump per candidate)."
+            label = "AYAHOS_RAILS_WORKLOADS_SHA"
+            required = false
+        }
+    }
+}
+
+variable "HQ_GIT_READ_TOKEN" {
+    value "" {
+        prompt {
+            description = "Sensitive, server-side only: read-only GitHub token able to clone private ayahos-hq/ayahos-workloads for the ayahos-rails lane. Never commit a value."
+            label = "HQ_GIT_READ_TOKEN"
+            required = false
+        }
+    }
+}
