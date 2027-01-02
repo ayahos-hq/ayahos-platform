@@ -20,7 +20,7 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "b14c122e08598eaf02a88d5f94c830d6ffe4ebf7",
+      "sha": "4d5ac4eeaac9a555489bffbc55851324d99509c8",
       "mode": "100644",
       "reason": "2026-12-31: ayahos-rails verification lane; HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
     },
