@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_suites() -> int:
     failed = False
-    for directory in ("scripts", "tests"):
+    for directory in ("scripts", "scripts/db", "tests"):
         source = ROOT / directory
         if not source.is_dir() or not list(source.glob("test_*.py")):
             print(f"OFFLINE TEST FAILURE: missing {directory} suite", file=sys.stderr)

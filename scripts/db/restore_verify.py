@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import hashlib
 import os
 from pathlib import Path
@@ -117,62 +118,13 @@ def verify_restore(
     if restored.returncode or decrypt_status:
         raise RestoreError("isolated restore failed; disposable target requires teardown")
 
-    version_result = _run(
-        [
-            "psql",
-            "--no-psqlrc",
-            "--no-password",
-            "-Atc",
-            "SELECT CASE WHEN count(*) >= 1 AND min(version) = 1 "
-            "AND max(version) = count(*) THEN count(*) ELSE 0 END "
-            "FROM public.dual_lineage_schema_migrations",
-        ],
-        env,
-    )
-    if version_result.returncode or not version_result.stdout.strip().isdigit():
-        raise RestoreError("restored schema migration ledger unavailable")
-    versions = int(version_result.stdout.strip())
-    if versions < 1:
-        raise RestoreError("restored schema migration history is incomplete")
+    def query(sql: str) -> str:
+        result = _run(["psql", "--no-psqlrc", "--no-password", "-Atc", sql], env)
+        if result.returncode:
+            raise RestoreError("restored schema inspection failed")
+        return result.stdout.decode().strip()
 
-    protected_result = _run(
-        [
-            "psql",
-            "--no-psqlrc",
-            "--no-password",
-            "-Atc",
-            "SELECT count(*) FROM pg_catalog.pg_class c "
-            "JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace "
-            "WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') "
-            "AND c.relrowsecurity AND c.relname IN "
-            "('dual_lineage_spine_requests', 'dual_lineage_spine_events', "
-            "'dual_lineage_spine_events_archive', 'ruby_workflow_jobs', "
-            "'rag_documents', 'rag_chunks')",
-        ],
-        env,
-    )
-    if protected_result.returncode or protected_result.stdout.strip() != b"6":
-        raise RestoreError("restored critical tables or RLS protection are missing")
-
-    critical_rls_tables = 6
-    if versions >= 23:
-        conversation_result = _run(
-            [
-                "psql",
-                "--no-psqlrc",
-                "--no-password",
-                "-Atc",
-                "SELECT count(*) FROM pg_catalog.pg_class c "
-                "JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace "
-                "WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') "
-                "AND c.relrowsecurity AND c.relname IN "
-                "('ayahos_conversations', 'ayahos_messages')",
-            ],
-            env,
-        )
-        if conversation_result.returncode or conversation_result.stdout.strip() != b"2":
-            raise RestoreError("restored customer history tables or RLS protection are missing")
-        critical_rls_tables += 2
+    versions, critical_rls_tables = verify_schema(query)
     return {
         "status": "isolated_restore_verified",
         "schema_migrations": versions,
@@ -180,3 +132,63 @@ def verify_restore(
         "encrypted_sha256": actual_checksum,
         "target": "local_disposable",
     }
+
+
+# HQ Core migration numbers are authoritative. A backup can precede the
+# candidate, so verify its own ledger before testing the upgrade separately.
+RLS_BY_VERSION = {
+    1: {"dual_lineage_spine_requests", "dual_lineage_spine_events",
+        "dual_lineage_spine_events_archive", "ruby_workflow_jobs", "rag_documents", "rag_chunks"},
+    23: {"dual_lineage_free_quota_accounts", "dual_lineage_free_token_reservations"},
+    24: {"dual_lineage_agent_memory"},
+    25: {"conversations"},
+    28: {"dual_lineage_spine_epistemic_head", "dual_lineage_spine_epistemic_events"},
+    29: {"dual_lineage_action_claims"},
+    30: {"dual_lineage_external_operations"},
+}
+
+
+def verify_schema(query: Callable[[str], str]) -> tuple[int, int]:
+    ledger = query("""
+        SELECT CASE WHEN count(*) >= 1 AND min(version) = 1
+                    AND max(version) = count(*) AND count(DISTINCT version) = count(*)
+               THEN count(*) ELSE 0 END
+        FROM public.dual_lineage_schema_migrations
+    """)
+    if not ledger.isdecimal() or not 1 <= int(ledger) <= max(RLS_BY_VERSION):
+        raise RestoreError("restored schema migration history is incomplete or unsupported")
+    version = int(ledger)
+    required = set().union(*(names for n, names in RLS_BY_VERSION.items() if n <= version))
+    rows = query("""
+        SELECT c.relname, c.relrowsecurity FROM pg_catalog.pg_class c
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+    """).splitlines()
+    protected = {row[:-2] for row in rows if row.endswith("|t")}
+    # Never ignore an old history table if a mixed archive contains one.
+    legacy = {"ayahos_conversations", "ayahos_messages"}
+    if any(row.partition("|")[0] in legacy for row in rows):
+        required.update(legacy)
+    if not required.issubset(protected):
+        raise RestoreError("restored critical tables or RLS protection are missing")
+    if version >= 25:
+        history = query("""
+            SELECT
+              (SELECT count(*) FROM information_schema.columns
+               WHERE table_schema = 'public' AND table_name = 'conversations'
+               AND is_nullable = 'NO' AND (column_name, data_type) IN
+                 (('owner_id', 'text'), ('messages_json', 'jsonb'))) = 2
+            AND
+              (SELECT count(*) FROM pg_catalog.pg_policies
+               WHERE schemaname = 'public' AND tablename = 'conversations'
+               AND (policyname, cmd, roles) IN (
+                 ('conversations_deny_anon', 'ALL', ARRAY['anon']::name[]),
+                 ('conversations_select_own', 'SELECT', ARRAY['authenticated']::name[]),
+                 ('conversations_insert_own', 'INSERT', ARRAY['authenticated']::name[]),
+                 ('conversations_update_own', 'UPDATE', ARRAY['authenticated']::name[]),
+                 ('conversations_delete_own', 'DELETE', ARRAY['authenticated']::name[])
+               )) = 5
+        """)
+        if history != "t":
+            raise RestoreError("restored conversation columns or policy inventory are missing")
+    return version, len(required)
