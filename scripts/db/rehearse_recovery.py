@@ -14,7 +14,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from restore_verify import target_environment, verify_restore
+from restore_verify import RestoreError, target_environment, verify_restore
 
 
 class RehearsalError(RuntimeError):
@@ -110,8 +110,8 @@ def main() -> int:
     try:
         print(json.dumps(rehearse(dict(os.environ)), sort_keys=True))
         return 0
-    except (RehearsalError, OSError, subprocess.SubprocessError, ValueError) as exc:
-        safe = str(exc) if isinstance(exc, RehearsalError) else "backup rehearsal command failed"
+    except (RehearsalError, RestoreError, OSError, subprocess.SubprocessError, ValueError) as exc:
+        safe = str(exc) if isinstance(exc, (RehearsalError, RestoreError)) else "backup rehearsal command failed"
         print(f"AyahOS backup rehearsal: {safe}", file=sys.stderr)
         return 1
 

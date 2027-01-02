@@ -9,6 +9,14 @@ provide authenticated private-object-storage access through the trusted local
 environment. The identity, database URL, provider credentials, and R2
 credentials must never be committed, passed as command arguments, or printed.
 
+Prepare the empty target with the existing public schema, pgvector, a local
+`auth.uid()` stub and the four NOLOGIN roles listed below. The encrypted
+runner checks these prerequisites before restoring. It streams the archive
+twice. The first pass authenticates the entire ciphertext and reads the
+archive inventory. The second pass restores all entries except the redundant
+`CREATE SCHEMA public` in a single transaction. Only numeric entry IDs are
+written to an owner-only temporary selection file. No plaintext dump is saved.
+
 Required environment variables:
 
 ```text

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import os
 from pathlib import Path
 import tempfile
@@ -8,7 +9,31 @@ import unittest
 from unittest import mock
 
 import rehearse_recovery
-from restore_verify import RestoreError, verify_schema
+from restore_verify import RestoreError, _restore_ids, verify_schema
+
+
+class RestoreSelectionTests(unittest.TestCase):
+    def test_skips_only_existing_public_schema_and_retains_toc_order(self):
+        toc = (
+            b"; Archive created by pg_dump\n\n"
+            b"5; 2615 2200 SCHEMA - public pg_database_owner\n"
+            b"4076; 0 0 COMMENT - SCHEMA public pg_database_owner\n"
+            b"6; 2615 2201 SCHEMA - public_extra admin\n"
+            b"87; 1259 19364 TABLE public conversations admin\n"
+            b"321; 0 19364 TABLE DATA public conversations admin\n"
+            b"333; 3256 19876 POLICY public conversations conversations_select_own admin\n"
+            b"335; 0 19364 ROW SECURITY public conversations admin\n"
+        )
+        self.assertEqual(_restore_ids(toc), b"4076;\n6;\n87;\n321;\n333;\n335;\n")
+
+    def test_archive_without_schema_entry_keeps_every_id(self):
+        self.assertEqual(_restore_ids(b"57; 1259 88 TABLE public sample owner\n"), b"57;\n")
+
+    def test_refuses_malformed_duplicate_or_empty_selection(self):
+        public = b"5; 2615 2200 SCHEMA - public pg_database_owner\n"
+        for toc in (b"", public, public + public, b"unexpected output\n"):
+            with self.subTest(toc=toc), self.assertRaises(RestoreError):
+                _restore_ids(toc)
 
 
 class RestoredSchemaTests(unittest.TestCase):
@@ -60,6 +85,12 @@ class RestoredSchemaTests(unittest.TestCase):
 
 
 class RecoveryContractTest(unittest.TestCase):
+    def test_cli_reports_sanitized_restore_failure_without_traceback(self):
+        with mock.patch.object(rehearse_recovery, "rehearse", side_effect=RestoreError("restore refused")), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(rehearse_recovery.main(), 1)
+            self.assertEqual(err.getvalue(), "AyahOS backup rehearsal: restore refused\n")
+
     def test_rejects_without_disposable_acknowledgement(self) -> None:
         with self.assertRaises(rehearse_recovery.RehearsalError):
             rehearse_recovery.rehearse({})
