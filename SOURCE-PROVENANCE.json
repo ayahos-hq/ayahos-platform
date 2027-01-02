@@ -190,7 +190,7 @@
       "mode": "100644"
     },
     "docs/infrastructure/database-restore-rehearsal.md": {
-      "sha": "a236693f910a4876a95060fa253e65b271bc59b7",
+      "sha": "c1477f62cdd13ed66ab471066fb04bd47dc930ef",
       "mode": "100644"
     },
     "docs/infrastructure/dependency-browser-automation.md": {
@@ -317,11 +317,11 @@
       "mode": "100644"
     },
     "scripts/db/restore_verify.py": {
-      "sha": "b60af17f38a9297f0683769d2c000ea38b494c13",
+      "sha": "8a0722bacb3911775a82875760dbc9e0d6a58088",
       "mode": "100644"
     },
     "scripts/db/test_rehearse_recovery.py": {
-      "sha": "ba7fca942f7f9e9cf1ad3106eef772ca11a5b6aa",
+      "sha": "131d8d19964e18b658759ce75026e7095bad8183",
       "mode": "100644"
     },
     "scripts/octopus/run-hq-offline-tests.sh": {

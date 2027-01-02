@@ -24,19 +24,20 @@ class OfflineRunnerTests(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 runner.main(args)
 
-    def test_both_test_directories_must_run_and_failures_are_not_ignored(self):
-        outcomes = [subprocess.CompletedProcess([], 0), subprocess.CompletedProcess([], 1)]
+    def test_all_test_directories_must_run_and_recovery_failures_are_not_ignored(self):
+        outcomes = [subprocess.CompletedProcess([], code) for code in (0, 1, 0)]
         with patch.object(runner.subprocess, "run", side_effect=outcomes) as execute, contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(runner.run_suites(), 1)
-        self.assertEqual(execute.call_count, 2)
+        self.assertEqual(execute.call_count, 3)
         self.assertIn("scripts", str(execute.call_args_list[0]))
-        self.assertIn("tests", str(execute.call_args_list[1]))
+        self.assertIn(str(runner.ROOT / "scripts/db"), execute.call_args_list[1].args[0])
+        self.assertIn("tests", str(execute.call_args_list[2]))
 
     def test_child_unittest_output_is_consolidated_in_standard_output(self):
         successful = subprocess.CompletedProcess([], 0, stdout="Ran 2 tests\\nOK\\n")
         with patch.object(runner.subprocess, "run", return_value=successful) as execute:
             self.assertEqual(runner.run_suites(), 0)
-        self.assertEqual(execute.call_count, 2)
+        self.assertEqual(execute.call_count, 3)
         self.assertEqual(execute.call_args.kwargs["stdout"], subprocess.PIPE)
         self.assertEqual(execute.call_args.kwargs["stderr"], subprocess.STDOUT)
 

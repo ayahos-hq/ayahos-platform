@@ -8,6 +8,55 @@ import unittest
 from unittest import mock
 
 import rehearse_recovery
+from restore_verify import RestoreError, verify_schema
+
+
+class RestoredSchemaTests(unittest.TestCase):
+    BASE = {"dual_lineage_spine_requests", "dual_lineage_spine_events",
+            "dual_lineage_spine_events_archive", "ruby_workflow_jobs",
+            "rag_documents", "rag_chunks"}
+    V23 = BASE | {"dual_lineage_free_quota_accounts", "dual_lineage_free_token_reservations"}
+    V24 = V23 | {"dual_lineage_agent_memory"}
+    V25 = V24 | {"conversations"}
+    V28 = V25 | {"dual_lineage_spine_epistemic_head", "dual_lineage_spine_epistemic_events"}
+    V29 = V28 | {"dual_lineage_action_claims"}
+    V30 = V29 | {"dual_lineage_external_operations"}
+
+    def verify(self, version, tables, history="t", disabled=()):
+        rows = [name + "|t" for name in tables] + [name + "|f" for name in disabled]
+        query = mock.Mock(side_effect=[str(version), "\n".join(rows), history])
+        return verify_schema(query)
+
+    def test_hq_migration_boundaries(self):
+        for version, tables in ((22, self.BASE), (23, self.V23), (24, self.V24),
+                                (25, self.V25), (28, self.V28), (29, self.V29), (30, self.V30)):
+            with self.subTest(version=version):
+                self.assertEqual(self.verify(version, tables), (version, len(tables)))
+
+    def test_missing_or_disabled_protection_fails(self):
+        for table in self.V30:
+            with self.subTest(table=table), self.assertRaises(RestoreError):
+                self.verify(30, self.V30 - {table}, disabled=[table])
+        with self.assertRaises(RestoreError):
+            self.verify(30, self.V29)
+
+    def test_conversation_policy_and_column_inventory_required(self):
+        for result in ("", "f", "error"):
+            with self.subTest(result=result), self.assertRaises(RestoreError):
+                self.verify(25, self.V25, history=result)
+
+    def test_mixed_history_requires_both_legacy_tables_protected(self):
+        with self.assertRaises(RestoreError):
+            self.verify(28, self.V28 | {"ayahos_conversations"}, disabled=["ayahos_messages"])
+        with self.assertRaises(RestoreError):
+            self.verify(28, self.V28 | {"ayahos_messages"})
+        self.assertEqual(self.verify(28, self.V28 | {"ayahos_messages", "ayahos_conversations"}),
+                         (28, 14))
+
+    def test_bad_or_unreviewed_ledger_fails(self):
+        for ledger in (0, 31, "", "30\n30"):
+            with self.subTest(ledger=ledger), self.assertRaises(RestoreError):
+                self.verify(ledger, self.V30)
 
 
 class RecoveryContractTest(unittest.TestCase):

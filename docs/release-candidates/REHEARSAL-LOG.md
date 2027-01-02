@@ -62,3 +62,27 @@ restored. Logical dump is the backup mechanism.
 
 Open follow-up: schedule recurring logical backups (dump + offsite copy +
 periodic restore check); tonight proved the mechanism, not a schedule.
+
+## 2027-01-02 — HQ recovery and schema 30 upgrade
+
+HQ 5871688, Core 99f447ed1737bafd5fac5ec9757d048f19eee54c. Production
+traffic and database state were unchanged. Release promotion remains on hold.
+
+- The 08:30 UTC logical backup matched its source SHA-256 on transfer.
+  Its 219 selected entries restored into an isolated, memory-backed PG17.12
+  cluster with pgvector 1.0.0. Initial attempts exposed a missing
+  ayahos_retention role and obsolete conversation checks in the recovery
+  verifier. The scratch setup and HQ schema checks were corrected.
+- Restored version 28 had 28 public tables and 29,761 rows, matching the
+  backup inventory. It had 39 policies and all 12 required RLS tables.
+  The Core image applied migrations 29 and 30 and passed its schema check.
+  Version 30 had 30 public tables, 29,763 rows, 41 policies and all 14
+  required RLS tables. Each pre-existing application table retained its row
+  count. Only the migration ledger gained two rows. Scratch storage was removed.
+- Both Pages backup links returned 302 to the Vercel fallback. One bounded
+  guest stream completed on each of primary Pages e422de5, previous Pages
+  88fde3a and Vercel 9234634. Static and remote pin checks passed at HQ
+  9f1eb42 in a detached checkout. No aliases or published pins were rewound.
+- Open evidence includes independent live source reconciliation, operator
+  approval, encrypted backup recovery, signed-in E2E and protected canary
+  verification. This entry records no production deployment or rollback.
