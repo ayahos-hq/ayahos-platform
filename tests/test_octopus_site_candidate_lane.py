@@ -47,9 +47,9 @@ class SiteCandidateLaneTests(unittest.TestCase):
 case "$1" in
   --version) echo VERSION ;;
   install) test "$2" = --offline && test "$3" = --frozen-lockfile && test -z "${CLOUDFLARE_API_TOKEN:-}" ;;
-  migration:verify|lint:site|type-check:site|test:site) : ;;
-  build:site) mkdir -p apps/site/out; echo html > apps/site/out/index.html ;;
-  --filter) for arg in "$@"; do final="$arg"; done; echo functions > "$final" ;;
+  migration:verify|lint:site|type-check:site|test:site) test -z "${CF_PAGES_BRANCH:-}" && test -z "${AYAHOS_DEPLOYMENT_PLATFORM:-}" ;;
+  build:site) test "$CF_PAGES_BRANCH" = candidate-verification && test "$AYAHOS_DEPLOYMENT_PLATFORM" = cloudflare-pages && test -n "$CF_PAGES_COMMIT_SHA"; mkdir -p apps/site/out; echo html > apps/site/out/index.html ;;
+  --filter) test "$CF_PAGES_BRANCH" = candidate-verification && test "$AYAHOS_DEPLOYMENT_PLATFORM" = cloudflare-pages; for arg in "$@"; do final="$arg"; done; echo functions > "$final" ;;
   *) exit 1 ;;
 esac
 """.replace("VERSION", version))

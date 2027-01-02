@@ -475,7 +475,7 @@
       "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
     },
     "scripts/octopus/verify-site-candidate.py": {
-      "sha": "2e558223de7de935462e3a7aaeda8a1554db26e4",
+      "sha": "e1faa9b10c409e060518cd8d3b4abf70037b4333",
       "mode": "100755",
       "reason": "2027-01-02: explicit no-external-egress npm mirror source evidence, preserves strict offline default and no release authority."
     },

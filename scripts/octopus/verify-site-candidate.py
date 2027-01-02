@@ -168,8 +168,12 @@ def verify(args):
         pnpm_version = pin_match.group(1)
         if run(["pnpm", "--version"], checkout, env, capture=True).decode().strip() != pnpm_version:
             raise ValueError("pnpm version differs from committed Site pin")
-        env.update({"CF_PAGES_COMMIT_SHA": sha, "CF_PAGES_BRANCH": "candidate-verification",
-                    "AYAHOS_DEPLOYMENT_PLATFORM": "cloudflare-pages"})
+        # Unit tests use the same credential-free, local runtime as Site CI.
+        # Preview identity is only a build-time input, not a runtime environment
+        # for tests that deliberately exercise production and preview separately.
+        build_env = {**env, "CF_PAGES_COMMIT_SHA": sha,
+                     "CF_PAGES_BRANCH": "candidate-verification",
+                     "AYAHOS_DEPLOYMENT_PLATFORM": "cloudflare-pages"}
         artifact = temp / "artifact"
         artifact.mkdir()
         if mirror_mode:
@@ -189,7 +193,8 @@ def verify(args):
             run(["pnpm", "install", "--offline", "--frozen-lockfile", "--store-dir", str(store)],
                 checkout, env)
         for step in STEPS:
-            run(["pnpm", *step, *([str(artifact / "functions.js")] if step[-1] == "--outfile" else [])], checkout, env)
+            step_env = build_env if step[0] in ("build:site", "--filter") else env
+            run(["pnpm", *step, *([str(artifact / "functions.js")] if step[-1] == "--outfile" else [])], checkout, step_env)
         if clean_sha(checkout, env) != sha:
             raise ValueError("build modified tracked source")
         export = checkout / "apps/site/out"
