@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "release_id": "hq-candidate-20270102-hq55",
+  "release_status": "candidate",
+  "source_authority": "ayahos-hq",
+  "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+  "platform_manifest_commit_rule": "platform_git_sha_is_an_ancestor_of_manifest_commit",
+  "components": {
+    "ayahos-admin": {
+      "repository": "ayahos-hq/ayahos-admin",
+      "git_sha": "d561e6b409b7a7f32bd484585ef1284923fcfcef",
+      "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+      "artifact_sha256": null
+    },
+    "ayahos-core": {
+      "repository": "ayahos-hq/ayahos-core",
+      "git_sha": "f6f5ab6fd6174a8f17bb8c8c7ca9f4fa0ff42faa",
+      "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+      "artifact_sha256": null
+    },
+    "ayahos-platform": {
+      "repository": "ayahos-hq/ayahos-platform",
+      "git_sha": "32fd23154e668523e0b7ee740f2ece54b92884fb",
+      "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+      "artifact_sha256": null
+    },
+    "ayahos-site": {
+      "repository": "ayahos-hq/ayahos-site",
+      "git_sha": "48057ee8c9b76d237329ecef931157c954467307",
+      "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+      "artifact_sha256": null
+    },
+    "ayahos-workloads": {
+      "repository": "ayahos-hq/ayahos-workloads",
+      "git_sha": "ddc1c2a75d1dbd24e9698a6860c463276202deb7",
+      "source_commit": "1aa32f64a27bbf29d95fadebdb633545604427f5",
+      "artifact_sha256": null
+    }
+  },
+  "compatibility": {
+    "api_contract": "python-authority-ruby-boundary-v1",
+    "database_schema": 30,
+    "migrations_tree": "280d2003fede30e5519f379dc287db0ec4a10a57",
+    "artifact_contract_status": "pending-independent-build",
+    "cross_repository_acceptance": "pending"
+  },
+  "acceptance": {
+    "octopus_exact_sha": "pending",
+    "database_restore_rehearsal": "pending",
+    "authenticated_live_smoke": "pending",
+    "rollback_rehearsal": "pending"
+  }
+}

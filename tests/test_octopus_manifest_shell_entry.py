@@ -1,6 +1,8 @@
 """Fail-closed Octopus Git-sourced release-manifest shell entrypoint tests."""
 from pathlib import Path
 import os
+import shutil
+import tempfile
 import subprocess
 import unittest
 
@@ -24,12 +26,38 @@ class ManifestShellEntrypointTests(unittest.TestCase):
     def test_accepts_no_injected_digest(self) -> None:
         result = self.run_wrapper()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count("Verified candidate manifest"), 3)
+        self.assertEqual(result.stdout.count("Verified candidate manifest"), 4)
 
     def test_accepts_one_injected_runner_sha256_and_ignores_it(self) -> None:
         result = self.run_wrapper("0123456789abcdef" * 4)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count("Verified candidate manifest"), 3)
+        self.assertEqual(result.stdout.count("Verified candidate manifest"), 4)
+
+    def test_each_manifest_is_required(self) -> None:
+        candidates = (
+            "release-manifest.json",
+            "docs/release-candidates/hq-candidate-20270102.json",
+            "docs/release-candidates/hq-candidate-20270102-isolated.json",
+            "docs/release-candidates/hq-candidate-20270102-hq55.json",
+        )
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            entry = root / WRAPPER.relative_to(ROOT)
+            entry.parent.mkdir(parents=True)
+            shutil.copyfile(WRAPPER, entry)
+            shutil.copyfile(ROOT / "scripts/verify-release-manifest.py",
+                            root / "scripts/verify-release-manifest.py")
+            for name in candidates:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, root / name)
+            for index, name in enumerate(candidates):
+                with self.subTest(missing=name):
+                    (root / name).unlink()
+                    result = subprocess.run(["bash", str(entry)], cwd=root,
+                                            capture_output=True, text=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout.count("Verified candidate manifest"), index)
+                    shutil.copyfile(ROOT / name, root / name)
 
     def test_rejects_unexpected_second_argument(self) -> None:
         result = self.run_wrapper("f" * 64, "extra")
