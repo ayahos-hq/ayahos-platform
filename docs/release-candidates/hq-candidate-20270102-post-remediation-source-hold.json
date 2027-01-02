@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "release_id": "hq-candidate-20270102-post-remediation-source-hold",
+  "snapshot_date_utc": "2027-01-02",
+  "source_authority": "ayahos-hq",
+  "release_status": "candidate",
+  "release_disposition": "HOLD",
+  "promotion_allowed": false,
+  "classification": "Pinned source selection only; not a deployable manifest and not production-serving attestation.",
+  "historical_manifest": "../../release-manifest.json (historical December 11 snapshot; unchanged)",
+  "platform_pin_rule": "The platform source pin predates the commit recording this snapshot; do not relabel the document commit as a built or deployed artifact.",
+  "components": {
+    "ayahos-site": {
+      "repository": "ayahos-hq/ayahos-site",
+      "source_ref": "main",
+      "git_sha": "ff579d21b2be8f270edbdbd2ddf7864f9012cb1e",
+      "artifact_sha256": null,
+      "production_served_sha": null,
+      "artifact_identity": null
+    },
+    "ayahos-core": {
+      "repository": "ayahos-hq/ayahos-core",
+      "source_ref": "main",
+      "git_sha": "1087ea948f967e496550db2c64c61a9bc9b87cbc",
+      "artifact_sha256": null,
+      "production_served_sha": null,
+      "artifact_identity": null
+    },
+    "ayahos-admin": {
+      "repository": "ayahos-hq/ayahos-admin",
+      "source_ref": "main",
+      "git_sha": "7ef6bbf614605f38de86de177f6f88cbb64a520c",
+      "artifact_sha256": null,
+      "production_served_sha": null,
+      "artifact_identity": null
+    },
+    "ayahos-platform": {
+      "repository": "ayahos-hq/ayahos-platform",
+      "source_ref": "main",
+      "git_sha": "9f30c1aa6ceff69ba2ba800963bf764ca3232328",
+      "artifact_sha256": null,
+      "production_served_sha": null,
+      "artifact_identity": null
+    },
+    "ayahos-workloads": {
+      "repository": "ayahos-hq/ayahos-workloads",
+      "source_ref": "main",
+      "git_sha": "8b5d409173a217e1bbf6780a6194836b6e1738d0",
+      "artifact_sha256": null,
+      "production_served_sha": null,
+      "artifact_identity": null
+    }
+  },
+  "source_evidence": {
+    "site": "PR #82 exact head b91bbba7c54d6a940153a1b1c9583fbe0defdd2e; complete isolation gate passed; merged. PR #83 merged; mainline ff579d21b2be8f270edbdbd2ddf7864f9012cb1e passed run 53262315437.",
+    "core": "PR #197 exact head 10ce326f496edcb5906d5b7e5f7d3616244485dd; three checks passed, merged. PR #198 exact head 73229a2a9e2a5287b2b26b301d46a33a4fdc94e0; three checks including direct PostgreSQL RLS regression passed, merged.",
+    "admin": "PR #72 historical evidence qualification merged; PR #73 exact head fdc88019ef75e1577e2c6963c0bb736ffb8de3f2; source provenance and complete install/typecheck/test/build passed, merged.",
+    "platform": "PR #103 updated exact head 8ad3e240f13261abadc5a17b9f740873bb6b439e; seven GitHub checks and octopus/hq-operator-verified status passed; merged. Branch and legacy donor evidence is source-only.",
+    "workloads": "Current main includes previously verified Rack 3.2.9 remediation and separately merged RAG abstention PR #55. Full cross-repo candidate acceptance not established."
+  },
+  "compatibility": {
+    "api_contract": "pending-cross-repo-verification",
+    "database_source_migration_max_observed": 28,
+    "database_deployed_schema": null,
+    "artifact_contract_status": "pending-independent-build",
+    "cross_repository_acceptance": "pending"
+  },
+  "acceptance": {
+    "source_pin_selection": "recorded",
+    "independent_artifact_builds": "pending",
+    "cross_repository_contracts": "pending",
+    "authenticated_live_smoke": "pending",
+    "database_restore_rehearsal": "pending",
+    "octopus_exact_sha": "pending",
+    "rollback_rehearsal": "pending",
+    "strict_free_provider_entitlement_and_zero_cost": "pending",
+    "protected_otlp_parity": "pending",
+    "always_on_gvisor_private_worker": "pending"
+  },
+  "blockers": [
+    "Local WSL coder staging service needs interactive administrator restart; always-on host and private authenticated link remain unproven.",
+    "Provider-level free-quota/no-charge evidence and effective production strict-free/Fabric values must be verified before any public-cloud fallback flag change; Site budget behavior must be tested with a zero-cost free path.",
+    "Runtime Datadog intake key/indexed metrics and separate Octopus publisher credentials need current authorized evidence; legacy exporter protection is not parity.",
+    "Both public Pages build endpoints returned e422de53666091e7eb903f8eeace5d37a695f8ac; Fly Core health returned HTTP 200 without source SHA. Authenticated checks pending.",
+    "Independent reproducible artifact build, exact-SHA cross-component acceptance, restore and rollback evidence pending. 75 prior branches and 280 divergent legacy paths require semantic disposition."
+  ],
+  "note": "This source-only candidate is deliberately not the root operational manifest. Historical production pins, digests and rehearsal evidence remain unchanged."
+}
