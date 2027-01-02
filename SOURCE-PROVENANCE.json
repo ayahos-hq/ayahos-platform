@@ -7,7 +7,7 @@
   "source_file_count": 103,
   "source_files": {
     ".octopus/deployment_process.ocl": {
-      "sha": "8cf6e082c0ce1721ffb85d023ed1ee1f480e21ca",
+      "sha": "6b47d29a4a8ffaa88c49674fdef33d3515dc3145",
       "mode": "100644",
       "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
     },
