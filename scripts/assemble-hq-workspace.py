@@ -28,10 +28,26 @@ verify = _PREFLIGHT.verify
 
 REPOSITORIES = dict(_PREFLIGHT.REPOSITORIES)
 SHA = re.compile(r"^[0-9a-f]{40}$")
-CANONICAL = "fuaadabdullah/AyahOS_Dual_Lineage"
+LEGACY_SOURCE = "fuaadabdullah/AyahOS_Dual_Lineage"
 RULE = "platform_git_sha_is_an_ancestor_of_manifest_commit"
 ACCEPTANCE = ("octopus_exact_sha", "database_restore_rehearsal",
               "authenticated_live_smoke", "rollback_rehearsal")
+
+
+def candidate_path(manifest: dict) -> Path:
+    compatibility = manifest.get("compatibility")
+    if not isinstance(compatibility, dict):
+        raise ValueError("missing compatibility declaration")
+    schema = compatibility.get("database_schema")
+    authority = manifest.get("source_authority")
+    if schema == 23 and authority == LEGACY_SOURCE:
+        return Path("release-manifest.json")
+    if schema == 30 and authority == "ayahos-hq":
+        release_id = manifest.get("release_id")
+        if isinstance(release_id, str) and re.fullmatch(r"hq-candidate-[a-z0-9-]{1,80}", release_id):
+            return Path("docs/release-candidates") / (release_id + ".json")
+        raise ValueError("invalid HQ candidate identifier")
+    raise ValueError("unknown canonical source authority for schema")
 
 
 def refs(manifest: dict, platform_head: str) -> dict[str, str]:
@@ -40,8 +56,7 @@ def refs(manifest: dict, platform_head: str) -> dict[str, str]:
         raise ValueError("only non-deployable candidates may be assembled")
     if manifest.get("schema_version") != 1:
         raise ValueError("invalid candidate schema")
-    if manifest.get("source_authority") != CANONICAL:
-        raise ValueError("unknown canonical source authority")
+    candidate_path(manifest)
     if manifest.get("platform_manifest_commit_rule") != RULE:
         raise ValueError("unsupported platform manifest pinning rule")
     origin = manifest.get("source_commit")
@@ -125,9 +140,11 @@ def assemble(manifest_path: Path, destination: Path, platform_head: str) -> Path
             clone_at(REPOSITORIES[name], revision, staging / name)
         # The manifest used for the decision must be *identical* to the immutable
         # version in the checked-out platform commit, not a local mutable override.
-        if (staging / "ayahos-platform" / "release-manifest.json").read_bytes() != manifest_bytes:
+        pinned = staging / "ayahos-platform" / candidate_path(data)
+        expected = staging.resolve() / "ayahos-platform" / candidate_path(data)
+        if pinned.resolve() != expected or pinned.read_bytes() != manifest_bytes:
             raise ValueError("platform checkout manifest differs from requested candidate manifest")
-        verify(manifest_path, staging)
+        verify(pinned, staging)
         receipt = {
             "schema_version": 1,
             "cutover_ready": False,

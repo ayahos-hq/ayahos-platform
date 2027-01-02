@@ -111,12 +111,44 @@ class ReleaseAssemblerTests(unittest.TestCase):
         # Validate manifest shape before clone and exact workspace contents after clone.
         self.assertEqual(verified.call_count, 2)
         self.assertEqual(verified.call_args_list[0].args, (self.path, None))
-        self.assertEqual(verified.call_args_list[1].args[0], self.path)
+        pinned = verified.call_args_list[1].args[0]
+        self.assertEqual(pinned, verified.call_args_list[1].args[1] / "ayahos-platform" / self.path.name)
         self.assertEqual(result, self.output)
         evidence = json.loads((self.output / "CANDIDATE-SOURCE-EVIDENCE.json").read_text())
         self.assertFalse(evidence["cutover_ready"])
         self.assertEqual(evidence["platform_checkout_sha"], PLATFORM)
         self.assertEqual(len(evidence["component_checkout_shas"]), 5)
+
+    def test_hq_candidate_is_separate_from_historical_root(self):
+        data = candidate()
+        data.update(source_authority="ayahos-hq", release_id="hq-candidate-20270102")
+        data["compatibility"].update(database_schema=30,
+                                     migrations_tree=module._PREFLIGHT.SCHEMA_30_TREE)
+        self.path.write_text(json.dumps(data))
+
+        def clone(repo, sha, where):
+            where.mkdir()
+            if repo.endswith("/ayahos-platform"):
+                (where / "release-manifest.json").write_text("historical")
+                pinned = where / "docs/release-candidates/hq-candidate-20270102.json"
+                pinned.parent.mkdir(parents=True)
+                pinned.write_bytes(self.path.read_bytes())
+
+        module.verify(self.path, None)
+        with patch.object(module, "clone_at", side_effect=clone), patch.object(module, "verify"):
+            module.assemble(self.path, self.output, PLATFORM)
+        receipt = json.loads((self.output / "CANDIDATE-SOURCE-EVIDENCE.json").read_text())
+        self.assertFalse(receipt["cutover_ready"])
+        for invalid in ("../release-manifest", "hq-candidate-../../bad", "", None):
+            data["release_id"] = invalid
+            with self.assertRaises(ValueError):
+                module.refs(data, PLATFORM)
+
+    def test_schema_30_rejects_legacy_authority(self):
+        data = candidate()
+        data["compatibility"]["database_schema"] = 30
+        with self.assertRaisesRegex(ValueError, "authority"):
+            module.refs(data, PLATFORM)
 
 
     def test_without_gh_cli_linux_git_clone_uses_https_and_immutable_sha(self):

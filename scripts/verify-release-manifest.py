@@ -15,6 +15,11 @@ import sys
 
 SHA = re.compile(r"\A[0-9a-f]{40}\Z")
 ARTIFACT = re.compile(r"\A[0-9a-f]{64}\Z")
+SCHEMA_30_TREE = "280d2003fede30e5519f379dc287db0ec4a10a57"
+MIGRATIONS = {
+    "ayahos-core": "apps/api/src/dual_lineage/db/migrations",
+    "ayahos-workloads": "fixtures/ayahos-core-migrations",
+}
 REPOSITORIES = {
     "ayahos-site": "ayahos-hq/ayahos-site",
     "ayahos-core": "ayahos-hq/ayahos-core",
@@ -98,8 +103,24 @@ def verify(path: Path, workspace_root: Path | None) -> None:
     compatibility = manifest.get("compatibility", {})
     if compatibility.get("api_contract") != "python-authority-ruby-boundary-v1":
         raise ValueError("unexpected API contract declaration")
-    if compatibility.get("database_schema") != 23:
+    schema = compatibility.get("database_schema")
+    if type(schema) is not int or schema not in (23, 30):
         raise ValueError("unexpected database schema declaration")
+    if schema == 30:
+        if manifest.get("source_authority") != "ayahos-hq":
+            raise ValueError("schema 30 requires HQ source authority")
+        if compatibility.get("migrations_tree") != SCHEMA_30_TREE:
+            raise ValueError("schema 30 requires the reviewed migrations tree")
+        if workspace_root is not None:
+            for name, migrations in MIGRATIONS.items():
+                actual = subprocess.check_output(
+                    ["git", "-C", str(workspace_root / name), "rev-parse", "--verify",
+                     "HEAD:" + migrations], text=True, stderr=subprocess.DEVNULL,
+                ).strip()
+                if actual != SCHEMA_30_TREE:
+                    raise ValueError(f"schema 30 migrations differ in {name}")
+    elif "migrations_tree" in compatibility:
+        raise ValueError("historical schema cannot declare a new migrations tree")
     if compatibility.get("artifact_contract_status") != "pending-independent-build":
         raise ValueError("artifact status must remain fail-closed until built")
     if compatibility.get("cross_repository_acceptance") != "pending":

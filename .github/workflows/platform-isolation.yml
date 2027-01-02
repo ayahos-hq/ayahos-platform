@@ -55,7 +55,9 @@ jobs:
       - name: Verify private Fly OTLP staging smoke authorization boundary (offline)
         run: python3 -m unittest discover -s ci/observability-fly/tests -p "test_*.py" -v
       - name: Verify five-repository candidate manifest
-        run: python3 scripts/verify-release-manifest.py
+        run: |
+          python3 scripts/verify-release-manifest.py
+          python3 scripts/verify-release-manifest.py --manifest docs/release-candidates/hq-candidate-20270102.json
       - name: Test fail-closed immutable HQ source assembly (offline)
         run: python3 -m unittest discover -s scripts -p "test_assemble_hq_workspace.py" -v
       - name: Test isolated cross-repository Ruby RAG schema overlay (offline)
