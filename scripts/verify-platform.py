@@ -52,6 +52,7 @@ def run() -> None:
         "hq-offline-regression",
         "hq-platform-attestation",
         "hq-rails-verification",
+        "hq-undermind-corpus-verification",
     ]
     if steps != expected_steps or process.count("is_required = true") != len(expected_steps):
         raise ValueError("Octopus required-step topology changed")
@@ -63,7 +64,7 @@ def run() -> None:
             raise ValueError("Octopus references an untracked or out-of-scope script: " + path)
 
     print(
-        "Verified platform provenance blobs, executable modes, and four required "
+        "Verified platform provenance blobs, executable modes, and five required "
         "HQ Octopus verification steps with scripts/octopus bindings."
     )
 
