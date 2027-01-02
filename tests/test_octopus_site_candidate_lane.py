@@ -25,6 +25,7 @@ class SiteCandidateLaneTests(unittest.TestCase):
         for path in (self.site, self.platform):
             subprocess.run(["git", "init", "-q", str(path)], check=True)
         (self.site / ".gitignore").write_text("apps/site/out/\n")
+        (self.site / "package.json").write_text(json.dumps({"packageManager": "pnpm@12.15.0"}))
         self.site_sha = self.commit(self.site)
         self.platform_pin = self.commit(self.platform)
         self.manifest = json.loads((ROOT / MANIFEST).read_text())
@@ -38,17 +39,26 @@ class SiteCandidateLaneTests(unittest.TestCase):
         (self.platform / MANIFEST).parent.mkdir(parents=True)
         self.write_manifest()
         self.tool("node", 'echo v24.1.0')
+        self.pnpm_tool("12.15.0")
+        self.output = self.root / "out"
+
+    def pnpm_tool(self, version):
         self.tool("pnpm", """
 case "$1" in
-  --version) echo 12.15.0 ;;
+  --version) echo VERSION ;;
   install) test "$2" = --offline && test "$3" = --frozen-lockfile && test -z "${CLOUDFLARE_API_TOKEN:-}" ;;
   migration:verify|lint:site|type-check:site|test:site) : ;;
   build:site) mkdir -p apps/site/out; echo html > apps/site/out/index.html ;;
   --filter) for arg in "$@"; do final="$arg"; done; echo functions > "$final" ;;
   *) exit 1 ;;
 esac
-""")
-        self.output = self.root / "out"
+""".replace("VERSION", version))
+
+    def set_site_pin(self, value):
+        (self.site / "package.json").write_text(json.dumps({"packageManager": value}))
+        self.site_sha = self.commit(self.site)
+        self.manifest["components"]["ayahos-site"]["git_sha"] = self.site_sha
+        self.write_manifest()
 
     def commit(self, path):
         subprocess.run(["git", "-C", str(path), "add", "."], check=True)
@@ -93,6 +103,7 @@ esac
         self.assertEqual(receipt["site_sha"], self.site_sha)
         self.assertEqual(receipt["platform_sha"], self.platform_sha)
         self.assertEqual(receipt["preview_acceptance"], "pending")
+        self.assertEqual(receipt["pnpm_version"], "12.15.0")
         records = receipt["files"]
         canonical = (json.dumps(records, sort_keys=True, separators=(",", ":")) + "\n").encode()
         self.assertEqual(receipt["artifact_inventory_sha256"], hashlib.sha256(canonical).hexdigest())
@@ -100,6 +111,36 @@ esac
         for record in records:
             self.assertEqual(record["sha256"], hashlib.sha256(
                 (self.output / record["path"]).read_bytes()).hexdigest())
+
+    def test_exact_upgraded_pnpm_pin(self):
+        self.set_site_pin("pnpm@12.22.0")
+        self.pnpm_tool("12.22.0")
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        receipt = json.loads((self.output / "receipt.json").read_text())
+        self.assertEqual(receipt["pnpm_version"], "12.22.0")
+        self.assertEqual(receipt["site_sha"], self.site_sha)
+        self.assertFalse(receipt["release_approved"])
+
+    def test_actual_pnpm_version_mismatch(self):
+        self.set_site_pin("pnpm@12.22.0")
+        self.assert_failed()
+
+    def test_nonexact_or_unsupported_pnpm_pins(self):
+        for pin in ("pnpm@^12.22.0", "pnpm@12.x", "pnpm@12.22.0+sha512.invalid",
+                    "pnpm@https://registry.npmjs.org/pnpm", "npm@12.22.0",
+                    "pnpm@13.0.0", "pnpm@12.022.0", None):
+            with self.subTest(pin=pin):
+                self.set_site_pin(pin)
+                self.assert_failed()
+
+    def test_duplicate_project_manager_pin(self):
+        (self.site / "package.json").write_text(
+            '{"packageManager":"pnpm@12.15.0","packageManager":"pnpm@12.22.0"}')
+        self.site_sha = self.commit(self.site)
+        self.manifest["components"]["ayahos-site"]["git_sha"] = self.site_sha
+        self.write_manifest()
+        self.assert_failed()
 
     def test_dirty_site(self):
         (self.site / "unexpected").write_text("x")

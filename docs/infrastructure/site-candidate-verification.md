@@ -6,7 +6,8 @@ project or the Core release lane. Keep the candidate manifest pending. A
 separate reviewed Site preproduction worker can run this tool after the
 candidate Platform and Site commits are independently selected.
 
-Prerequisites: a dedicated disposable Linux worker with Node 24, pnpm 12.15.0,
+Prerequisites: a dedicated disposable Linux worker with Node 24, the exact pnpm 12.x version pinned by the reviewed Site
+`packageManager` field,
 Python 3.11+, Git, an already populated trusted pnpm store and its pnpm 12 metadata mirror, and an isolated
 network policy that denies external egress during this command. Fetch the
 private repositories and dependency cache in a separate, authorized preparation
@@ -31,7 +32,9 @@ python3 scripts/octopus/verify-site-candidate.py \
 
 Output must not already exist or be inside either checkout/cache. The tool
 validates committed candidate bytes and Platform ancestry, checks Site exact
-HEAD and cleanliness, builds in a fresh local clone, installs with
+HEAD and cleanliness, reads the committed exact pnpm version (no range, URL,
+or integrity suffix), matches the actual tool and records it in the receipt,
+builds in a fresh local clone, installs with
 `--offline --frozen-lockfile`, runs migration/source verification, lint,
 type-check, unit tests, static export, and local Pages Functions bundling. It
 does not run browser tests, live API traffic, Wrangler deploy/upload, or any

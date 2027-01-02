@@ -16,6 +16,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
+# This lane uses the pnpm 12 metadata cache format. Other majors need review.
+PNPM_PIN = re.compile(r"pnpm@(12\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))")
 STEPS = (
     ("migration:verify",), ("lint:site",), ("type-check:site",),
     ("test:site",), ("build:site",),
@@ -146,8 +148,15 @@ def verify(args):
             raise ValueError("fresh Site checkout identity mismatch")
         if run(["node", "--version"], checkout, env, capture=True).decode().strip().split(".")[0] != "v24":
             raise ValueError("Node 24 is required")
-        if run(["pnpm", "--version"], checkout, env, capture=True).decode().strip() != "12.15.0":
-            raise ValueError("pnpm 12.15.0 is required")
+        package = json.loads(git(checkout, env, "show", "HEAD:package.json"),
+                             object_pairs_hook=unique_object)
+        manager = package.get("packageManager")
+        pin_match = PNPM_PIN.fullmatch(manager) if isinstance(manager, str) else None
+        if pin_match is None:
+            raise ValueError("Site packageManager must be an exact supported pnpm 12 pin")
+        pnpm_version = pin_match.group(1)
+        if run(["pnpm", "--version"], checkout, env, capture=True).decode().strip() != pnpm_version:
+            raise ValueError("pnpm version differs from committed Site pin")
         env.update({"CF_PAGES_COMMIT_SHA": sha, "CF_PAGES_BRANCH": "candidate-verification",
                     "AYAHOS_DEPLOYMENT_PLATFORM": "cloudflare-pages"})
         artifact = temp / "artifact"
@@ -177,7 +186,7 @@ def verify(args):
                    "platform_sha": args.platform_sha, "site_sha": sha,
                    "manifest_sha256": hashlib.sha256(data).hexdigest(),
                    "artifact_inventory_sha256": digest, "files": files,
-                   "node_major": 24, "pnpm_version": "12.15.0",
+                   "node_major": 24, "pnpm_version": pnpm_version,
                    "verification": "local-source-build-only",
                    "release_approved": False, "preview_acceptance": "pending",
                    "octopus_release_authorization": "pending",
