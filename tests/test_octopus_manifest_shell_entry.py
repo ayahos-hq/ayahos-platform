@@ -24,12 +24,12 @@ class ManifestShellEntrypointTests(unittest.TestCase):
     def test_accepts_no_injected_digest(self) -> None:
         result = self.run_wrapper()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Verified candidate manifest", result.stdout)
+        self.assertEqual(result.stdout.count("Verified candidate manifest"), 3)
 
     def test_accepts_one_injected_runner_sha256_and_ignores_it(self) -> None:
         result = self.run_wrapper("0123456789abcdef" * 4)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Verified candidate manifest", result.stdout)
+        self.assertEqual(result.stdout.count("Verified candidate manifest"), 3)
 
     def test_rejects_unexpected_second_argument(self) -> None:
         result = self.run_wrapper("f" * 64, "extra")

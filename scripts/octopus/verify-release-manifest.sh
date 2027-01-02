@@ -11,5 +11,6 @@ fi
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 "$repo_root/scripts/verify-release-manifest.py" \
   --manifest "$repo_root/release-manifest.json"
-exec python3 "$repo_root/scripts/verify-release-manifest.py" \
+python3 "$repo_root/scripts/verify-release-manifest.py" \
   --manifest "$repo_root/docs/release-candidates/hq-candidate-20270102.json"
+exec python3 "$repo_root/scripts/verify-release-manifest.py" --manifest "$repo_root/docs/release-candidates/hq-candidate-20270102-isolated.json"
