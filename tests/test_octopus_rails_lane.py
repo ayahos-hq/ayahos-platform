@@ -1,5 +1,6 @@
 """Contract: the ayahos-rails Octopus lane stays wired and fail-closed."""
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -54,6 +55,66 @@ class OctopusRailsLaneTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("full 40-hex", result.stderr)
+
+    def test_missing_pin_never_falls_back_to_a_historical_commit(self):
+        result = subprocess.run(
+            ["bash", str(SCRIPT)], cwd=ROOT, text=True, capture_output=True,
+            env={"PATH": "/usr/bin:/bin", "AYAHOS_WORKLOADS_SOURCE_DIR": "/nonexistent"},
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("full 40-hex", result.stderr)
+
+    def test_hosted_lane_rejects_local_shortcuts(self):
+        for override in ({"AYAHOS_RAILS_ALLOW_RUBY_MISMATCH": "1"},
+                         {"AYAHOS_WORKLOADS_SOURCE_DIR": "/nonexistent"}):
+            with self.subTest(override=override):
+                result = subprocess.run(
+                    ["bash", str(SCRIPT), "a" * 64], text=True, capture_output=True,
+                    env={"PATH": "/usr/bin:/bin", "AYAHOS_RAILS_WORKLOADS_SHA": "b" * 40,
+                         "GIT_ALLOW_PROTOCOL": "file", **override},
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("local overrides", result.stderr)
+
+    def test_local_source_must_be_the_clean_pinned_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=tmp, text=True).strip()
+
+            git("init", "-q")
+            app = Path(tmp) / "apps/ayahos-rails"
+            app.mkdir(parents=True)
+            file = app / "Gemfile"
+            file.write_text("# fixture\n")
+            git("add", ".")
+            git("-c", "user.name=Fixture", "-c", "user.email=ci@example.invalid",
+                "commit", "-qm", "fixture")
+            for sha, expected in [("a" * 40, "expected"), (git("rev-parse", "HEAD"), "dirty")]:
+                if expected == "dirty":
+                    file.write_text("# modified\n")
+                result = subprocess.run(
+                    ["bash", str(SCRIPT)], text=True, capture_output=True,
+                    env={"PATH": "/usr/bin:/bin", "AYAHOS_WORKLOADS_SOURCE_DIR": tmp,
+                         "AYAHOS_RAILS_WORKLOADS_SHA": sha},
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+
+            # The Rails integration test otherwise silently skips ingestion.
+            (app / "bin").mkdir()
+            (app / "bin/ci").write_text("#!/bin/sh\nexit 1\n")
+            git("add", ".")
+            git("update-index", "--chmod=+x", "apps/ayahos-rails/bin/ci")
+            git("-c", "user.name=Fixture", "-c", "user.email=ci@example.invalid",
+                "commit", "-qm", "missing sibling")
+            (app / "bin/ci").chmod(0o755)
+            result = subprocess.run(
+                ["bash", str(SCRIPT)], text=True, capture_output=True,
+                env={"PATH": "/usr/bin:/bin", "AYAHOS_WORKLOADS_SOURCE_DIR": tmp,
+                     "AYAHOS_RAILS_WORKLOADS_SHA": git("rev-parse", "HEAD")},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("ruby_worker is required", result.stderr)
 
 
 if __name__ == "__main__":

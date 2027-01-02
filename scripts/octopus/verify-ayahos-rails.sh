@@ -13,9 +13,9 @@
 #   ayahos-hq/ayahos-workloads repository: either an SSH private key for a
 #   read-only deploy key on that repo (preferred, least privilege, no
 #   expiry) or an HTTPS GitHub token. Without it the clone fails closed.
-# Optional Octopus variable:
-#   AYAHOS_RAILS_WORKLOADS_SHA — exact workloads commit to verify
-#   (default: the Phase 1 merge commit). Candidate-scoped evidence: bump the
+# Required Octopus variable:
+#   AYAHOS_RAILS_WORKLOADS_SHA — exact workloads commit to verify.
+#   Candidate-scoped evidence: bump the .octopus/variables.ocl
 #   pin per candidate, exactly like release-manifest.json component pins.
 # Local proof override (not used by Octopus):
 #   AYAHOS_WORKLOADS_SOURCE_DIR — existing workloads checkout to verify in a
@@ -37,8 +37,11 @@ octopus_var() {
   fi
 }
 
+if [[ $# -eq 1 ]] || command -v get_octopusvariable >/dev/null 2>&1; then
+  [[ -z "${AYAHOS_WORKLOADS_SOURCE_DIR:-}" && "${AYAHOS_RAILS_ALLOW_RUBY_MISMATCH:-}" != "1" ]] ||
+    fail "local overrides are forbidden in the Octopus lane"
+fi
 WORKLOADS_SHA="${AYAHOS_RAILS_WORKLOADS_SHA:-$(octopus_var AYAHOS_RAILS_WORKLOADS_SHA)}"
-WORKLOADS_SHA="${WORKLOADS_SHA:-55aed6e1aeaa048ca975f3306baa42d9e514cdf3}"
 [[ "$WORKLOADS_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "AYAHOS_RAILS_WORKLOADS_SHA must be a full 40-hex commit SHA"
 
 scratch="$(mktemp -d)"
@@ -48,8 +51,16 @@ source_dir="$scratch/ayahos-workloads"
 if [[ -n "${AYAHOS_WORKLOADS_SOURCE_DIR:-}" ]]; then
   [[ -d "$AYAHOS_WORKLOADS_SOURCE_DIR/apps/ayahos-rails" ]] ||
     fail "AYAHOS_WORKLOADS_SOURCE_DIR has no apps/ayahos-rails"
-  cp -a "$AYAHOS_WORKLOADS_SOURCE_DIR" "$source_dir"
-  rm -rf "$source_dir/apps/ayahos-rails/vendor/bundle" "$source_dir/apps/ayahos-rails/tmp" "$source_dir/apps/ayahos-rails/log"
+  actual="$(git -C "$AYAHOS_WORKLOADS_SOURCE_DIR" rev-parse --verify HEAD)" ||
+    fail "local source must be a Git checkout"
+  [[ "$actual" == "$WORKLOADS_SHA" ]] || fail "checked out $actual, expected $WORKLOADS_SHA"
+  changes="$(git -C "$AYAHOS_WORKLOADS_SOURCE_DIR" status --porcelain --untracked-files=all)" ||
+    fail "cannot verify local checkout"
+  [[ -z "$changes" ]] || fail "local checkout is dirty"
+  # Export the object, never ignored local files or a mutable working copy.
+  mkdir "$source_dir"
+  git -C "$AYAHOS_WORKLOADS_SOURCE_DIR" archive "$WORKLOADS_SHA" |
+    tar -x -C "$source_dir"
 else
   token="${HQ_GIT_READ_TOKEN:-$(octopus_var HQ_GIT_READ_TOKEN)}"
   # Execution container (ruby slim) may lack git/ssh; install before clone.
@@ -91,6 +102,9 @@ fi
 
 app_dir="$source_dir/apps/ayahos-rails"
 [[ -f "$app_dir/Gemfile" && -x "$app_dir/bin/ci" ]] || fail "apps/ayahos-rails missing Gemfile or bin/ci at $WORKLOADS_SHA"
+# The control ingestion parity test skips when its sibling worker is missing.
+[[ -f "$source_dir/apps/ruby_worker/lib/goblin_workflow/ingestion_api.rb" ]] ||
+  fail "ruby_worker is required for Rails ingestion parity"
 
 expected_ruby="$(tr -d '[:space:]' < "$app_dir/.ruby-version")"
 actual_ruby="$(ruby -e 'print RUBY_VERSION')"
@@ -110,6 +124,10 @@ cd "$app_dir"
 bundle config set --local path vendor/bundle
 bundle install --jobs 1
 bin/ci
+
+if [[ "$actual_ruby" != "$expected_ruby" ]]; then
+  fail "local diagnostics completed on Ruby $actual_ruby; pinned Ruby $expected_ruby still required"
+fi
 
 printf 'ayahos-rails lane PASSED for workloads %s on Ruby %s (bin/ci green; image build/deploy not covered)\n' \
   "$WORKLOADS_SHA" "$actual_ruby"
