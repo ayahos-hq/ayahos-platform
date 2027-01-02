@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 111,
+  "source_file_count": 113,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "d5c3e300f9322e8d595d83e8bd0706fc5c3bc309",
@@ -473,6 +473,16 @@
       "sha": "b03475c32bb4fdf5c853c432751a6311d45be833",
       "mode": "100755",
       "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
+    },
+    "scripts/octopus/verify-site-candidate.py": {
+      "sha": "f91a05c490fbdc5d16c9b6cc0764ef57869797ea",
+      "mode": "100755",
+      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
+    },
+    "docs/infrastructure/site-candidate-verification.md": {
+      "sha": "b0b8d3cb0dedbb3542920dc7f39cc9bfacdfb253",
+      "mode": "100644",
+      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
     }
   }
 }
