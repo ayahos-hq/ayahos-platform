@@ -16,6 +16,7 @@ on:
       - "scripts/ci/**"
       - "scripts/verify-platform.py"
       - "scripts/verify-release-manifest.py"
+      - "scripts/octopus/verify-release-manifest.sh"
       - "scripts/audit-repo-drift.py"
       - "scripts/test_audit_repo_drift.py"
       - "scripts/test_verify_release_manifest.py"
@@ -57,9 +58,7 @@ jobs:
       - name: Verify private Fly OTLP staging smoke authorization boundary (offline)
         run: python3 -m unittest discover -s ci/observability-fly/tests -p "test_*.py" -v
       - name: Verify five-repository candidate manifest
-        run: |
-          python3 scripts/verify-release-manifest.py
-          python3 scripts/verify-release-manifest.py --manifest docs/release-candidates/hq-candidate-20270102.json
+        run: bash scripts/octopus/verify-release-manifest.sh
       - name: Test fail-closed immutable HQ source assembly (offline)
         run: python3 -m unittest discover -s scripts -p "test_assemble_hq_workspace.py" -v
       - name: Test isolated cross-repository Ruby RAG schema overlay (offline)
