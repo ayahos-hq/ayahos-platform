@@ -302,7 +302,7 @@
       "mode": "100644"
     },
     "scripts/octopus/run-hq-offline-tests.sh": {
-      "sha": "e10a05be9567c522604ab18c665f015783b1a3ee",
+      "sha": "e1f9824d0ab05093fd105d956818933f98c32478",
       "mode": "100755"
     },
     "scripts/octopus/verify-platform-attestation.sh": {
