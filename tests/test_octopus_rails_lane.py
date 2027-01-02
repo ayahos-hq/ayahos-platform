@@ -100,6 +100,22 @@ class OctopusRailsLaneTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(expected, result.stderr)
 
+            # The Rails integration test otherwise silently skips ingestion.
+            (app / "bin").mkdir()
+            (app / "bin/ci").write_text("#!/bin/sh\nexit 1\n")
+            git("add", ".")
+            git("update-index", "--chmod=+x", "apps/ayahos-rails/bin/ci")
+            git("-c", "user.name=Fixture", "-c", "user.email=ci@example.invalid",
+                "commit", "-qm", "missing sibling")
+            (app / "bin/ci").chmod(0o755)
+            result = subprocess.run(
+                ["bash", str(SCRIPT)], text=True, capture_output=True,
+                env={"PATH": "/usr/bin:/bin", "AYAHOS_WORKLOADS_SOURCE_DIR": tmp,
+                     "AYAHOS_RAILS_WORKLOADS_SHA": git("rev-parse", "HEAD")},
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("ruby_worker is required", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

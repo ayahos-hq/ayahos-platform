@@ -59,7 +59,7 @@ if [[ -n "${AYAHOS_WORKLOADS_SOURCE_DIR:-}" ]]; then
   [[ -z "$changes" ]] || fail "local checkout is dirty"
   # Export the object, never ignored local files or a mutable working copy.
   mkdir "$source_dir"
-  git -C "$AYAHOS_WORKLOADS_SOURCE_DIR" archive "$WORKLOADS_SHA" apps/ayahos-rails |
+  git -C "$AYAHOS_WORKLOADS_SOURCE_DIR" archive "$WORKLOADS_SHA" |
     tar -x -C "$source_dir"
 else
   token="${HQ_GIT_READ_TOKEN:-$(octopus_var HQ_GIT_READ_TOKEN)}"
@@ -102,6 +102,9 @@ fi
 
 app_dir="$source_dir/apps/ayahos-rails"
 [[ -f "$app_dir/Gemfile" && -x "$app_dir/bin/ci" ]] || fail "apps/ayahos-rails missing Gemfile or bin/ci at $WORKLOADS_SHA"
+# The control ingestion parity test skips when its sibling worker is missing.
+[[ -f "$source_dir/apps/ruby_worker/lib/goblin_workflow/ingestion_api.rb" ]] ||
+  fail "ruby_worker is required for Rails ingestion parity"
 
 expected_ruby="$(tr -d '[:space:]' < "$app_dir/.ruby-version")"
 actual_ruby="$(ruby -e 'print RUBY_VERSION')"

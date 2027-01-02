@@ -450,9 +450,9 @@
       "reason": "2026-12-13: Datadog monitors on_missing_data default (#85); runbook reads Octopus variables, prompted DD_MONITORS_MODE, key diagnostics (#86)."
     },
     "scripts/octopus/verify-ayahos-rails.sh": {
-      "sha": "420e55136279f759e7b12975b97fc6c9c5fbef75",
+      "sha": "be06d77ec8f061f857d38ea54eb1da4096c5a6c8",
       "mode": "100755",
-      "reason": "2026-12-31: ayahos-rails lane; HQ_GIT_READ_TOKEN accepts read-only deploy key (pinned GitHub host key) or HTTPS token. 2027-01-02: require an explicit candidate SHA and isolate local diagnostics from Octopus."
+      "reason": "2026-12-31: ayahos-rails lane; HQ_GIT_READ_TOKEN accepts read-only deploy key (pinned GitHub host key) or HTTPS token. 2027-01-02: require an explicit candidate SHA and isolate local diagnostics from Octopus. Require the sibling Ruby worker for ingestion parity."
     }
   }
 }
