@@ -333,7 +333,7 @@
       "mode": "100755"
     },
     "scripts/octopus/verify-release-manifest.sh": {
-      "sha": "7e920693408e720c3eb0ebd388bc238ee4bbfac3",
+      "sha": "d0043e2e1cdbffd1797c6836f1c5cc0c41f93e80",
       "mode": "100755"
     },
     "deploy/observability_staging/tests/test_gate.py": {
