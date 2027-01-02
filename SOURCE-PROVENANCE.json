@@ -20,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "91b7269e6355bc2f9d8d1c7ecd3f1d55ece21af4",
+      "sha": "5b9c0bbcf046e01e1f0aa861e926ba0e72a10c4b",
       "mode": "100644",
-      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads 9a634ff (Rails corpus isolation checks from workloads PR #57 and ADR 0002 evidence); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
+      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads d153152 (Workloads #62, schema 30 and mandatory Rack RLS verification, Rails and worker trees unchanged from 9a634ff); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
