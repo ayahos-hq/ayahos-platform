@@ -20,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "aefb55460f1507d35c04b30e0aaf80aecdd6c419",
+      "sha": "a79ee80565e564bbc324b464bfa670b0197067a3",
       "mode": "100644",
-      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads f79c62d (forced RLS corpus isolation + ADR 0002 Phase 3 plan, workloads PR #54); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
+      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads 70a74f0 (abstention threshold/citation fix, workloads PR #55); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
