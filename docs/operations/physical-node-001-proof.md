@@ -9,8 +9,8 @@ Run the verifier from an operator machine that can reach the private control pla
 runtime API, and the node agent:
 
 - Node 001 runs the node agent beside llama.cpp or llama-swap.
-- The node agent advertises a Qwen-family cognitive model, for example
-  `Qwen2.5-3B-Instruct-Q4_K_M`, with `brain_role=cognitive`.
+- The node agent advertises the public cognitive model `qwen35-9b-raw`
+  with `brain_role=cognitive`.
 - If a separate lightweight critic is served by the node, advertise it with
   `brain_role=autonomic` and pass `--autonomic-model`.
 - The node endpoint is HTTPS unless it is loopback-only.
@@ -35,7 +35,7 @@ ruby scripts/verify_node001_gpu_proof.rb \
   --runtime https://ayahos-control-api.fly.dev \
   --node-endpoint https://129.213.50.249.nip.io \
   --node-id node-001 \
-  --cognitive-model goblin-core \
+  --cognitive-model qwen35-9b-raw \
   --autonomic-model lfm2.5-1.2b \
   --commit-sha "$DEPLOYED_COMMIT_SHA" \
   --artifact "artifacts/node-001/proof-$DEPLOYED_COMMIT_SHA.json" \

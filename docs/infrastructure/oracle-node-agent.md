@@ -6,9 +6,13 @@ Node 1. The supported deployment runs the HQ node agent beside the private
 llama.cpp service and advertises only `oracle-heavy` with the `cognitive` role.
 
 Canonical templates live in `ayahos-hq/ayahos-platform`:
-`deploy/oracle/goblin-oracle-node.service` and
-`deploy/oracle/oracle-node.env.example`. The agent must register through
-`/compute/nodes/heartbeat` before Core can select it.
+`deploy/oracle/ayah-oracle-node.service`,
+`deploy/oracle/oracle-node.env.example`, and
+`deploy/oracle/Caddyfile.example`. The historical unit name
+`goblin-oracle-node.service` remains for older hosts. The agent must register
+through `/compute/nodes/heartbeat` before Core can select it. Oracle advertises
+the public cognitive id `qwen35-9b-raw` and maps inference to the llama.cpp
+alias `goblin-core` until the loaded weights change.
 
 ## Activation requirements
 
@@ -27,6 +31,10 @@ Canonical templates live in `ayahos-hq/ayahos-platform`:
    control plane, `GET /compute/nodes` (operator secret) should list `oracle-heavy` as
    `online` with only the `cognitive` role and the configured model id. Then confirm one
    cognitive inference succeeds.
+7. Keep llama.cpp on `--reasoning off`. Qwen3 otherwise returns an empty
+   `content` field and the node agent rejects the reply as missing final text.
+   The CPU backend can take more than 10 seconds for a short reply, so
+   `DUAL_LINEAGE_NODE_BACKEND_TIMEOUT` must stay above that latency.
 
 The node reports `degraded` while its backend is down, and the control plane stops
 selecting it until the backend answers again. The control plane pins `oracle-heavy` to

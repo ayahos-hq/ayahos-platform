@@ -1,0 +1,21 @@
+[Unit]
+Description=Ayah Qwen3 0.6B llama.cpp Continuity Server
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=ubuntu
+Environment=HOME=/home/ubuntu
+# Bind to the Tailscale address. Keep --reasoning off so Qwen3 writes the answer
+# into message.content; the node agent rejects reasoning-only replies.
+ExecStart=/bin/bash -lc 'IP=$(/usr/bin/tailscale ip -4 2>/dev/null | head -1); test -n "$IP" && exec /home/ubuntu/.local/bin/llama serve -m /home/ubuntu/models/Qwen3-0.6B-Q4_0.gguf --host "$IP" --port 8081 --ctx-size 1024 --threads 1 --parallel 1 --alias goblin-core --reasoning off'
+Restart=always
+RestartSec=8
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

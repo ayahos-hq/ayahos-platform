@@ -1,0 +1,10 @@
+# Public TLS front for the Oracle host. Inference stays on loopback / the SSH relay.
+# Node 1 public HTTPS is the SSH reverse tunnel, not a direct desktop bind.
+129.213.50.249.nip.io {
+	reverse_proxy 127.0.0.1:18110
+}
+
+# Oracle cognitive node agent. Do not expose 8112 directly.
+oracle-129.213.50.249.nip.io {
+	reverse_proxy 127.0.0.1:8112
+}
