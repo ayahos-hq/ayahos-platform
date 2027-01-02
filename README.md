@@ -74,6 +74,42 @@ only establishes the scanned Git tree state, **never** Octopus/live release
 acceptance. Do not commit generated private-repository path reports to the public
 platform repo.
 
+## Fly organization cost evidence (operator-only, non-deployable)
+
+The historical Fly budget-guard branches carried an October price table and an
+optional executable deploy wrapper. Neither is current release authority.
+Recover only the offline admission evidence check, with no credentials, live
+requests, machine changes, price assumptions, or deployment path.
+
+The private JSON snapshot must be independently filled from authenticated Fly
+billing **and complete organization resource inventory**, using current provider
+pricing for the proposed change and all existing resources. Never commit it.
+The required schema is: `organization`, `source` (exact value
+`authenticated_fly_billing_and_inventory`), timezone-aware `observed_at`
+(UTC calendar month, at most six hours old), `month` (YYYY-MM), `currency`
+(USD), `attested_by_operator`, `inventory_complete`, and `invoice_clear`
+(all must be true after direct verification); nonnegative integer USD cent
+fields `accrued_cents` (billed current month), `pending_cents`
+(unbilled current month), `future_resources_cents` (all future organization
+costs, including the proposed change), and `reserve_cents` (uncertainty cushion).
+Avoid double-counting current charges. If any projection is unknown, invoice
+clearance cannot be verified, or any cost component is unavailable, HOLD.
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_verify_fly_budget_evidence.py' -v
+python3 scripts/verify-fly-budget-evidence.py --snapshot /private/fly-cost-evidence.json \
+  --organization APPROVED_ORG --ceiling-cents APPROVED_CEILING_CENTS
+```
+
+The ceiling is explicit; pass zero only when the approved policy is no spend.
+Duplicate JSON object keys at any depth are contradictory evidence and HOLD,
+even when they contain the same value. A structural pass is organization-only,
+not cryptographically bound to a specific candidate (`candidate_bound: false`);
+the operator must independently verify that the snapshot covers the proposed
+change. It is neither independent authentication of the evidence nor a
+provider-enforced budget cap or release approval. The tool cannot deploy, retry
+billing, change provider settings, or override Octopus or owner authorization.
+
 ## Immutable HQ candidate source assembly (non-deployable)
 
 After resolving a platform release candidate SHA (the **full** 40-character commit
