@@ -1,4 +1,4 @@
-# AyahOS HQ mainline evidence baseline — 2027-01-01
+# AyahOS HQ mainline evidence baseline — 2027-01-02
 
 **Classification:** source-state inventory only; not a release manifest or deployment attestation.
 **Disposition:** `HOLD` for release promotion until every required gate below is evidenced against the exact candidate SHAs.
@@ -8,10 +8,10 @@
 | Repository | Branch | Observed commit |
 | --- | --- | --- |
 | `ayahos-site` | `main` | `e422de53666091e7eb903f8eeace5d37a695f8ac` |
-| `ayahos-core` | `main` | `35319e1634927826dae334b3462b2590ffccbc0f` |
+| `ayahos-core` | `main` | `0dc6e9ca095f370fa68315601166b4ccecbddf76` |
 | `ayahos-admin` | `main` | `3c740c1c11de5e6488f07f7fc2929a06dc83c8aa` |
-| `ayahos-platform` | `main` | `60eafea7e163841b4f42a980f04641c896f19059` |
-| `ayahos-workloads` | `main` | `389b6da220e679891dddf3438033cda465a8657f` |
+| `ayahos-platform` | `main` | `7dab714ea8151bca805d87e1088e1a458b29c7f9` |
+| `ayahos-workloads` | `main` | `603c2dd2ea4b90474d7bc97c1661b6e755cf82ff` |
 
 These are source refs observed during the audit. They are not claimed to be deployed SHAs.
 
