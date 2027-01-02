@@ -9,7 +9,7 @@ variable "DD_MONITORS_MODE" {
 }
 
 variable "AYAHOS_RAILS_WORKLOADS_SHA" {
-    value "ec6072a1844b9c5a57e90faa9b28c6c0126cbef0" {
+    value "8b5d409173a217e1bbf6780a6194836b6e1738d0" {
         prompt {
             description = "Exact ayahos-workloads commit the ayahos-rails lane verifies (candidate-scoped pin; bump per candidate)."
             label = "AYAHOS_RAILS_WORKLOADS_SHA"
