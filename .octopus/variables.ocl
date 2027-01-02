@@ -18,5 +18,5 @@ variable "AYAHOS_RAILS_WORKLOADS_SHA" {
     }
 }
 
-# HQ_GIT_READ_TOKEN is a sensitive variable stored server-side in the
-# Octopus database only (like DD_API_KEY); never declare a value in git.
+// HQ_GIT_READ_TOKEN is a sensitive variable stored server-side in the
+// Octopus database only (like DD_API_KEY); never declare a value in git.
