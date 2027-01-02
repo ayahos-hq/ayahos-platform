@@ -93,8 +93,18 @@ def inventory(root):
 
 
 def verify(args):
-    site, output, store, cache = (Path(x).absolute() for x in
-                                  (args.site, args.output, args.store, args.metadata_cache))
+    site, output, store = (Path(x).absolute() for x in (args.site, args.output, args.store))
+    mirror_mode = args.dependency_mode == "mirror"
+    if mirror_mode:
+        if args.metadata_cache or not args.mirror_snapshot or not args.mirror_manifest_sha256:
+            raise ValueError("mirror mode requires only a reviewed mirror snapshot and digest")
+        cache = Path(args.mirror_snapshot).absolute()
+        from site_metadata_mirror import load_snapshot, network_proof, serve_snapshot
+        proof = network_proof(bring_up=True)
+    else:
+        if not args.metadata_cache or args.mirror_snapshot or args.mirror_manifest_sha256:
+            raise ValueError("offline mode requires only the offline metadata cache")
+        cache = Path(args.metadata_cache).absolute()
     if output.exists() or output.is_symlink() or not output.parent.is_dir():
         raise ValueError("output must be new, with an existing parent")
     if output.resolve() != output or any(output.is_relative_to(p) for p in (ROOT, site, store, cache)):
@@ -102,7 +112,7 @@ def verify(args):
     if not store.is_dir() or store.resolve() != store:
         raise ValueError("offline dependency store is missing or not a real directory")
     if not cache.is_dir() or cache.resolve() != cache:
-        raise ValueError("offline package metadata cache is missing or not a real directory")
+        raise ValueError("package metadata cache is missing or not a real directory")
     if not SHA.fullmatch(args.platform_sha):
         raise ValueError("invalid expected Platform SHA")
     manifest = Path(args.manifest)
@@ -117,8 +127,9 @@ def verify(args):
         home.mkdir()
         # pnpm 12 verifies supply-chain policy from its local metadata mirror.
         # Retain the policy; copy the dedicated trusted cache, not the user home.
-        inventory(cache)
-        shutil.copytree(cache, home / ".cache/pnpm/v12", symlinks=False)
+        if not mirror_mode:
+            inventory(cache)
+            shutil.copytree(cache, home / ".cache/pnpm/v12", symlinks=False)
         env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": str(home),
                "CI": "true", "NEXT_TELEMETRY_DISABLED": "1",
                "WRANGLER_SEND_METRICS": "false", "GIT_CONFIG_NOSYSTEM": "1",
@@ -161,8 +172,22 @@ def verify(args):
                     "AYAHOS_DEPLOYMENT_PLATFORM": "cloudflare-pages"})
         artifact = temp / "artifact"
         artifact.mkdir()
-        run(["pnpm", "install", "--offline", "--frozen-lockfile", "--store-dir", str(store)],
-            checkout, env)
+        if mirror_mode:
+            lock = git(checkout, env, "show", "HEAD:pnpm-lock.yaml")
+            routes = load_snapshot(cache, args.mirror_manifest_sha256, lock, sha, pnpm_version)
+            with serve_snapshot(cache, routes) as (registry, stats):
+                install_env = {**env, "npm_config_offline": "false", "npm_config_registry": registry}
+                result = run(["pnpm", "install", "--registry", registry, "--frozen-lockfile",
+                              "--no-trust-lockfile", "--store-dir", str(store)],
+                             checkout, install_env, capture=True)
+                if (stats["rejected"] or not stats["packuments"] or
+                        b"Lockfile passes supply-chain policies" not in result):
+                    raise ValueError("mirror did not complete trusted supply-chain verification")
+            if network_proof() != proof:
+                raise ValueError("mirror network isolation changed")
+        else:
+            run(["pnpm", "install", "--offline", "--frozen-lockfile", "--store-dir", str(store)],
+                checkout, env)
         for step in STEPS:
             run(["pnpm", *step, *([str(artifact / "functions.js")] if step[-1] == "--outfile" else [])], checkout, env)
         if clean_sha(checkout, env) != sha:
@@ -191,6 +216,13 @@ def verify(args):
                    "release_approved": False, "preview_acceptance": "pending",
                    "octopus_release_authorization": "pending",
                    "rollback_rehearsal": "pending"}
+        if mirror_mode:
+            if network_proof() != proof:
+                raise ValueError("mirror network isolation changed")
+            receipt.update({"verification": "local-mirror-backed-source-build-only",
+                            "mirror_manifest_sha256": args.mirror_manifest_sha256,
+                            "network_isolation": proof,
+                            "mirror_requests": stats})
         (artifact / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
         artifact.rename(output)
     print("Site candidate source build verified; release approval remains false.")
@@ -198,14 +230,18 @@ def verify(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("site", "output", "store", "metadata-cache", "platform-sha", "manifest"):
+    for name in ("site", "output", "store", "platform-sha", "manifest"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--dependency-mode", choices=("offline", "mirror"), default="offline")
+    parser.add_argument("--metadata-cache")
+    parser.add_argument("--mirror-snapshot")
+    parser.add_argument("--mirror-manifest-sha256")
     try:
         verify(parser.parse_args())
     except StageError as exc:
         print(f"SITE CANDIDATE VERIFICATION FAILED ({exc})", file=sys.stderr)
         return 1
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, ImportError, subprocess.SubprocessError) as exc:
         # Do not emit subprocess logs, invalid inputs, or configuration values.
         print(f"SITE CANDIDATE VERIFICATION FAILED ({type(exc).__name__})", file=sys.stderr)
         return 1

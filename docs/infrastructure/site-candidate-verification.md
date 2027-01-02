@@ -58,3 +58,55 @@ the still-pending isolated staging credential/API smoke, authenticated live
 smoke, Octopus exact-candidate release authorization, cross-repository checks,
 or rollback rehearsal. Do not deploy from this process. No production
 manifest, authoritative acceptance state or live Octopus project is changed.
+
+## Explicit mirror-backed mode (no external egress)
+
+The default remains strict `--offline` with the existing cache argument. A
+separate reviewed preproduction worker may opt in to mirror-backed verification
+when pnpm's offline metadata implementation cannot consume its own cache.
+This is **not** strict offline mode. It does not change release authority.
+
+Prepare the immutable snapshot separately on a credential-free, connected
+worker against the exact reviewed Site lock. Fetch full packuments from the
+official HTTPS npm registry, record each exact locked version, integrity,
+publish timestamp, tarball origin, retrieval time, body SHA-256 and body size;
+preserve the raw response. Include every attestation declared by those locked
+versions, with its official URL, HTTP 200 response, retrieval time, raw body
+and digest. The validated directory contains `mirror-manifest.json`,
+`packuments/<sha256>.json`, and `attestations/<sha256>.json`. Its manifest
+schema 1 binds `source_sha`, `lock_sha256`, `node_major: 24`,
+`pnpm_version`, `official_registry`, `packages`, `attestations`, and an
+empty `failures` array. Review and authenticate the manifest digest from the
+preparation worker separately; the digest alone does not authenticate its
+origin. Preserve the existing verified package tarball/content store.
+
+Use a disposable Linux worker with **preinstalled reviewed PyYAML**, Python
+3.11+, Node 24, the exact reviewed Site pnpm pin, Git, util-linux `unshare`,
+and iproute2. No packages or tools should be installed in the disconnected
+worker. The process must enter a dedicated single-ID user/network namespace;
+the verifier checks interfaces and IPv4/IPv6 routes and only enables loopback.
+
+```sh
+unshare -Urn python3 scripts/octopus/verify-site-candidate.py \
+  --dependency-mode mirror \
+  --platform-sha "$REVIEWED_PLATFORM_SHA" \
+  --manifest docs/release-candidates/hq-candidate-20270102.json \
+  --site /isolated/ayahos-site \
+  --store /isolated/pnpm-store \
+  --mirror-snapshot /isolated/immutable-npm-mirror \
+  --mirror-manifest-sha256 "$AUTHENTICATED_MIRROR_MANIFEST_SHA256" \
+  --output /isolated/evidence/site-candidate
+```
+
+No external registry adapter is configurable. The verifier opens its own
+read-only loopback server, rechecks payload digests when served, fails on any
+unknown path, missing declared attestation, wrong lock/pin/digest/origin, or
+non-loopback interface/route. It runs normal pnpm
+`--frozen-lockfile --no-trust-lockfile` against that server and requires the
+actual supply-chain pass message; no trust-lockfile override or age policy
+bypass is permitted. The server cannot serve tarballs: a missing dependency in
+the trusted content store fails closed. The server shuts down before the
+remaining build steps. The receipt identifies
+`local-mirror-backed-source-build-only`, snapshot digest, namespace/route
+proof and actual mirror request counts; `release_approved` remains false.
+This is local evidence only, not an Octopus or production acceptance.

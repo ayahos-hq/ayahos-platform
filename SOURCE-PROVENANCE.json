@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 113,
+  "source_file_count": 114,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "d5c3e300f9322e8d595d83e8bd0706fc5c3bc309",
@@ -475,14 +475,19 @@
       "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
     },
     "scripts/octopus/verify-site-candidate.py": {
-      "sha": "f91a05c490fbdc5d16c9b6cc0764ef57869797ea",
+      "sha": "2e558223de7de935462e3a7aaeda8a1554db26e4",
       "mode": "100755",
-      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
+      "reason": "2027-01-02: explicit no-external-egress npm mirror source evidence, preserves strict offline default and no release authority."
     },
     "docs/infrastructure/site-candidate-verification.md": {
-      "sha": "b0b8d3cb0dedbb3542920dc7f39cc9bfacdfb253",
+      "sha": "c49fc326340e5a1a796587c6ccc0c96b260e5362",
       "mode": "100644",
-      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
+      "reason": "2027-01-02: explicit no-external-egress npm mirror source evidence, preserves strict offline default and no release authority."
+    },
+    "scripts/octopus/site_metadata_mirror.py": {
+      "sha": "d8a21fbaffb30951a6da508a4211b4041bd9aaaf",
+      "mode": "100644",
+      "reason": "2027-01-02: explicit no-external-egress npm mirror source evidence, preserves strict offline default and no release authority."
     }
   }
 }
