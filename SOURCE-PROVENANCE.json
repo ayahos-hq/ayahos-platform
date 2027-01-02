@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 107,
+  "source_file_count": 109,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "6b47d29a4a8ffaa88c49674fdef33d3515dc3145",
@@ -453,6 +453,16 @@
       "sha": "be06d77ec8f061f857d38ea54eb1da4096c5a6c8",
       "mode": "100755",
       "reason": "2026-12-31: ayahos-rails lane; HQ_GIT_READ_TOKEN accepts read-only deploy key (pinned GitHub host key) or HTTPS token. 2027-01-02: require an explicit candidate SHA and isolate local diagnostics from Octopus. Require the sibling Ruby worker for ingestion parity."
+    },
+    "scripts/octopus/verify-site-candidate.py": {
+      "sha": "ae6b4859a7fea14d81ef6b2114ea22aa8f887d9f",
+      "mode": "100755",
+      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
+    },
+    "docs/infrastructure/site-candidate-verification.md": {
+      "sha": "0f39927842824f3492841336ae2b6d5f2c2e97af",
+      "mode": "100644",
+      "reason": "2027-01-02: exact Site candidate offline build evidence only; no live Octopus wiring or release authority."
     }
   }
 }
