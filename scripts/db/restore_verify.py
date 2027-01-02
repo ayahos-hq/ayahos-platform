@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import tempfile
 from urllib.parse import unquote, urlsplit
 
 from postgres_env import isolated_postgres_environment
@@ -54,6 +55,50 @@ def _run(command: list[str], env: dict[str, str]) -> subprocess.CompletedProcess
     return subprocess.run(command, env=env, capture_output=True, check=False, timeout=30)
 
 
+def _restore_ids(toc: bytes) -> bytes:
+    """Keep every dump ID except CREATE SCHEMA public on the prepared target."""
+    ids = []
+    skipped = False
+    for line in toc.split(b"\n"):
+        if not line.strip() or line.startswith(b";"):
+            continue
+        match = re.fullmatch(rb"([0-9]+); [0-9]+ [0-9]+ (.+)", line)
+        if not match:
+            raise RestoreError("unrecognized archive table of contents")
+        if re.fullmatch(rb"SCHEMA - public(?: .*)?", match[2]):
+            if skipped:
+                raise RestoreError("duplicate public schema in archive")
+            skipped = True
+            continue
+        ids.append(match[1] + b";\n")
+    if not ids:
+        raise RestoreError("empty archive selection")
+    return b"".join(ids)
+
+
+def _stream_archive(
+    archive: Path, identity: Path, env: dict[str, str], options: list[str]
+) -> bytes:
+    with subprocess.Popen(
+        ["age", "-d", "-i", str(identity), str(archive)],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    ) as decrypt:
+        assert decrypt.stdout is not None
+        result = subprocess.run(
+            ["pg_restore", *options], env=env, stdin=decrypt.stdout,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
+        )
+        # --list may stop at the TOC. Drain the remaining bytes so age verifies
+        # the final encrypted chunk before any data reaches the target.
+        if not result.returncode:
+            while decrypt.stdout.read(1024 * 1024):
+                pass
+        decrypt.stdout.close()
+        if result.returncode or decrypt.wait():
+            raise RestoreError("isolated restore failed; disposable target requires teardown")
+        return result.stdout
+
+
 def verify_restore(
     archive: Path, expected_checksum: str, identity: Path, target_url: str
 ) -> dict[str, str | int]:
@@ -88,42 +133,30 @@ def verify_restore(
     if empty.returncode or empty.stdout.strip() != b"0":
         raise RestoreError("restore target is not empty or not reachable")
 
-    with subprocess.Popen(
-        ["age", "-d", "-i", str(identity), str(archive)],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-    ) as decrypt:
-        assert decrypt.stdout is not None
-        restored = subprocess.run(
-            [
-                "pg_restore",
-                "--exit-on-error",
-                "--single-transaction",
-                "--no-owner",
-                "--no-acl",
-                "--no-password",
-                "--dbname",
-                env["PGDATABASE"],
-            ],
-            env=env,
-            stdin=decrypt.stdout,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        )
-        decrypt.stdout.close()
-        if restored.returncode:
-            decrypt.kill()
-        decrypt_status = decrypt.wait()
-    if restored.returncode or decrypt_status:
-        raise RestoreError("isolated restore failed; disposable target requires teardown")
-
     def query(sql: str) -> str:
         result = _run(["psql", "--no-psqlrc", "--no-password", "-Atc", sql], env)
         if result.returncode:
             raise RestoreError("restored schema inspection failed")
         return result.stdout.decode().strip()
 
+    if query("""
+        SELECT to_regnamespace('public') IS NOT NULL
+           AND to_regprocedure('auth.uid()') IS NOT NULL
+           AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')
+           AND (SELECT count(*) FROM pg_roles WHERE NOT rolcanlogin
+                AND rolname IN ('anon','authenticated','goblin_runtime','ayahos_retention')) = 4
+    """) != "t":
+        raise RestoreError("missing public schema, auth.uid(), pgvector or NOLOGIN restore roles")
+
+    ids = _restore_ids(_stream_archive(archive, identity, env, ["--list"]))
+    with tempfile.TemporaryDirectory(prefix="ayahos-restore-") as scratch:
+        selection = Path(scratch) / "ids"
+        with open(selection, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+            stream.write(ids)
+        _stream_archive(archive, identity, env, [
+            "--exit-on-error", "--single-transaction", "--no-owner", "--no-acl",
+            "--no-password", "--dbname", env["PGDATABASE"], "--use-list", str(selection),
+        ])
     versions, critical_rls_tables = verify_schema(query)
     return {
         "status": "isolated_restore_verified",
