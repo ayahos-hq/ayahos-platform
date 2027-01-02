@@ -4,7 +4,7 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 103,
+  "source_file_count": 107,
   "source_files": {
     ".octopus/deployment_process.ocl": {
       "sha": "6b47d29a4a8ffaa88c49674fdef33d3515dc3145",
@@ -20,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "467e26b984a4dd04e63cb812308e61c6225a0e65",
+      "sha": "d2f92a5611111110c7fbe67381c2379f93b59e5c",
       "mode": "100644",
-      "reason": "2027-01-01: ayahos-rails lane pin bumped to workloads 4ff7dc3 (Phase 2 rag); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
+      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads 603c2dd (772f555 + rehearsal runbook #53); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
@@ -63,8 +63,9 @@
       "mode": "100644"
     },
     "deploy/node-001/node-001.env.example": {
-      "sha": "cc2324c4ef9f76973c3acaeddfecec409cf5b790",
-      "mode": "100644"
+      "sha": "2a91744c010467319e5d62ae7a216b23810bdcba",
+      "mode": "100644",
+      "reason": "2027-01-02: advertise only the live public cognitive id qwen35-9b-raw."
     },
     "deploy/node-001/run-liquid-undermind.ps1": {
       "sha": "1e21b14e3c8b20d378912ef2bee4ddf9cc7cbb99",
@@ -106,6 +107,26 @@
       "sha": "d915c7833e9c9e83921ad02b52c59ba93ca3765f",
       "mode": "100644"
     },
+    "deploy/oracle/95-ayahos-deadline.conf.example": {
+      "sha": "357ed4754a16beded2085fdb118b9dd87e1437a0",
+      "mode": "100644",
+      "reason": "2027-01-02: Oracle CPU replies can exceed the old 10s backend deadline."
+    },
+    "deploy/oracle/Caddyfile.example": {
+      "sha": "59dd9b67d806ecbcd112334e6e81149d101bcde6",
+      "mode": "100644",
+      "reason": "2027-01-02: document the live Oracle Caddy vhosts for Node 001 and oracle-heavy."
+    },
+    "deploy/oracle/ayah-llama.service.example": {
+      "sha": "43c069dbf0c0e052ba427b3746b6fb33425b3d7a",
+      "mode": "100644",
+      "reason": "2027-01-02: live llama unit keeps --reasoning off so Qwen3 writes final content."
+    },
+    "deploy/oracle/ayah-oracle-node.service": {
+      "sha": "9bd57bc80bacb00512facc5df291ca79f9312cde",
+      "mode": "100644",
+      "reason": "2027-01-02: canonical live Oracle node-agent unit name."
+    },
     "deploy/oracle/goblin-oracle-node.service": {
       "sha": "4c47ae617c7a7a507f3bb1ad03d9d258d6e028a4",
       "mode": "100644"
@@ -123,8 +144,9 @@
       "mode": "100644"
     },
     "deploy/oracle/oracle-node.env.example": {
-      "sha": "4f189b8383b42378356f4140ab6d81d1a142839a",
-      "mode": "100644"
+      "sha": "8405d2e121eb9c52519976fd309f95c077728f23",
+      "mode": "100644",
+      "reason": "2027-01-02: public id qwen35-9b-raw maps to llama alias goblin-core."
     },
     "deploy/oracle/workflow.env.example": {
       "sha": "fd0ac0c863d67e688a55927820b57b88e3badf61",
@@ -205,8 +227,9 @@
       "mode": "100644"
     },
     "docs/infrastructure/oracle-node-agent.md": {
-      "sha": "0c5ab24d064e4c9dd27faa3612f3c0ef3cfdf117",
-      "mode": "100644"
+      "sha": "f7bd593d214f83dee114f0a0c9e6b37fd0076887",
+      "mode": "100644",
+      "reason": "2027-01-02: document live unit names, public model id, reasoning-off, and backend timeout."
     },
     "docs/infrastructure/render-service-inventory.md": {
       "sha": "e5c2303270d116290a81dc5816b4d86a3c2dbaca",
