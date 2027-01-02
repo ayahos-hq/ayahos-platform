@@ -4,12 +4,12 @@
   "source_repository": "fuaadabdullah/AyahOS_Dual_Lineage",
   "source_commit": "a7ef41fe1ec6a680bc734a5d54890fb13972d3a3",
   "target_repository": "ayahos-hq/ayahos-platform",
-  "source_file_count": 107,
+  "source_file_count": 111,
   "source_files": {
     ".octopus/deployment_process.ocl": {
-      "sha": "6b47d29a4a8ffaa88c49674fdef33d3515dc3145",
+      "sha": "d5c3e300f9322e8d595d83e8bd0706fc5c3bc309",
       "mode": "100644",
-      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate)."
+      "reason": "2026-12-31: ayahos-rails verification lane (hq-rails-verification, Ruby 4.0.10, ADR 0001 Phase 1 gate). | 2027-01-02: undermind corpus lane step; pin ddc1c2a (workloads #63)."
     },
     ".octopus/deployment_settings.ocl": {
       "sha": "6a34788e19bdf729ebc5f2c2adf98fa4b5fec0fc",
@@ -20,9 +20,9 @@
       "mode": "100644"
     },
     ".octopus/variables.ocl": {
-      "sha": "5b9c0bbcf046e01e1f0aa861e926ba0e72a10c4b",
+      "sha": "07317aa36cfab9b7490be9fae5407874bac52589",
       "mode": "100644",
-      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads d153152 (Workloads #62, schema 30 and mandatory Rack RLS verification, Rails and worker trees unchanged from 9a634ff); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git."
+      "reason": "2027-01-02: ayahos-rails lane pin bumped to workloads d153152 (Workloads #62, schema 30 and mandatory Rack RLS verification, Rails and worker trees unchanged from 9a634ff); HQ_GIT_READ_TOKEN sensitive DB-only, not declared in git. | 2027-01-02: undermind corpus lane step; pin ddc1c2a (workloads #63)."
     },
     "deploy/cloudrun/README.md": {
       "sha": "a1f899373fe2ca20219cbbcca0fdf8c8f834e632",
@@ -453,6 +453,26 @@
       "sha": "be06d77ec8f061f857d38ea54eb1da4096c5a6c8",
       "mode": "100755",
       "reason": "2026-12-31: ayahos-rails lane; HQ_GIT_READ_TOKEN accepts read-only deploy key (pinned GitHub host key) or HTTPS token. 2027-01-02: require an explicit candidate SHA and isolate local diagnostics from Octopus. Require the sibling Ruby worker for ingestion parity."
+    },
+    ".octopus/runbooks/undermind-corpus-refresh.ocl": {
+      "sha": "b2387d4d14f9193d40e1613248125cc21b1162e2",
+      "mode": "100644",
+      "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
+    },
+    "docs/infrastructure/undermind-corpus.md": {
+      "sha": "5839321a98c0f1c196d5de2f6c40b4aa96754857",
+      "mode": "100644",
+      "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
+    },
+    "scripts/octopus/refresh-undermind-corpus.sh": {
+      "sha": "f3d08e1a6f61dee734e416d5ce9eed2266964fbc",
+      "mode": "100755",
+      "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
+    },
+    "scripts/octopus/verify-undermind-corpus.sh": {
+      "sha": "b03475c32bb4fdf5c853c432751a6311d45be833",
+      "mode": "100755",
+      "reason": "2027-01-02: undermind corpus infrastructure lane/runbook/doc (workloads #63 ddc1c2a)."
     }
   }
 }

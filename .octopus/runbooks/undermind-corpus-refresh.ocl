@@ -1,0 +1,35 @@
+name = "Undermind corpus refresh"
+cancel_queued_tasks = false
+cancel_running_tasks = false
+default_guided_failure_mode = "Off"
+description = "Operator-only production refresh of the Undermind RAG corpus. The step runs scripts/octopus/refresh-undermind-corpus.sh, which fails closed unless every credential it needs is present as a sensitive project variable: HQ_GIT_READ_TOKEN (read-only workloads clone), DUAL_LINEAGE_RAG_SERVICE_TOKEN (corpus upsert/delete), and read access to the other ayahos-hq source repos. Those prod credentials are deliberately NOT provisioned by default: the token lives in place on the ayahos-rag Fly app and is never extracted into Octopus. Until Fuaad approves provisioning a scoped ingest credential, run the refresh from the operator route in docs/infrastructure/undermind-corpus.md (token used inside the Fly machine). Mode variable UNDERMIND_CORPUS_MODE: check (default, read-only probes), dry-run, or apply."
+
+connectivity_policy {
+    allow_deployments_to_no_targets = true
+}
+
+run_retention_policy {
+    type = "Default"
+}
+
+process {
+    step "undermind-corpus-refresh" {
+        name = "Undermind corpus refresh (check/dry-run/apply)"
+        action {
+            action_type = "Octopus.Script"
+            is_required = true
+            properties = {
+                Octopus.Action.GitRepository.Source = "Project"
+                Octopus.Action.RunOnServer = "true"
+                Octopus.Action.Script.ScriptFileName = "scripts/octopus/refresh-undermind-corpus.sh"
+                Octopus.Action.Script.ScriptSource = "GitRepository"
+                Octopus.Action.ExecutionTimeout.Minutes = "20"
+            }
+            worker_pool = "hosted-ubuntu"
+            container {
+                feed = "docker-hub-public"
+                image = "octopusdeploy/worker-tools:6.6.5-ubuntu.24.04"
+            }
+        }
+    }
+}

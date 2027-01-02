@@ -81,3 +81,24 @@ step "hq-rails-verification" {
         }
     }
 }
+
+step "hq-undermind-corpus-verification" {
+    name = "HQ undermind corpus verification (pipeline tests + manifest)"
+    action {
+        action_type = "Octopus.Script"
+        is_required = true
+        properties = {
+            Octopus.Action.GitRepository.Source = "Project"
+            Octopus.Action.RunOnServer = "true"
+            Octopus.Action.Script.ScriptFileName = "scripts/octopus/verify-undermind-corpus.sh"
+            Octopus.Action.Script.ScriptSource = "GitRepository"
+            Octopus.Action.ExecutionTimeout.Minutes = "10"
+        }
+        worker_pool = "hosted-ubuntu"
+        environments = ["development"]
+        container {
+            feed = "docker-hub-public"
+            image = "octopusdeploy/worker-tools:6.6.5-ubuntu.24.04"
+        }
+    }
+}
