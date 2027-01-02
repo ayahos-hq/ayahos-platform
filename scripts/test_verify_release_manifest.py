@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 MODULE = Path(__file__).with_name("verify-release-manifest.py")
 spec = importlib.util.spec_from_file_location("verify_hq_release", MODULE)
@@ -74,6 +75,35 @@ class ExactHqCheckoutTests(unittest.TestCase):
 
     def test_exact_five_clean_checkout_shas_accepted(self):
         self.verify()
+
+    def test_schema_30_requires_reviewed_tree_in_both_repositories(self):
+        data = json.loads(self.manifest.read_text())
+        data["source_authority"] = "ayahos-hq"
+        data["compatibility"]["database_schema"] = 30
+        self.manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "reviewed migrations tree"):
+            module.verify(self.manifest, None)
+        for name, directory in module.MIGRATIONS.items():
+            repo = self.workspace / name
+            (repo / directory).mkdir(parents=True)
+            (repo / directory / "030_example.sql").write_text("SELECT 1;\n")
+            git(repo, "add", ".")
+            git(repo, "commit", "-qm", "migrations")
+            data["components"][name]["git_sha"] = git(repo, "rev-parse", "HEAD")
+        tree = git(repo, "rev-parse", "HEAD:" + directory)
+        data["compatibility"]["migrations_tree"] = tree
+        self.manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "reviewed migrations tree"):
+            module.verify(self.manifest, None)
+        with patch.object(module, "SCHEMA_30_TREE", tree):
+            self.verify()
+            (repo / directory / "031_extra.sql").write_text("SELECT 2;\n")
+            git(repo, "add", ".")
+            git(repo, "commit", "-qm", "drift")
+            data["components"][name]["git_sha"] = git(repo, "rev-parse", "HEAD")
+            self.manifest.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "migrations differ"):
+                self.verify()
 
     def test_modified_checkout_cannot_pass_by_matching_stale_origin_main(self):
         target = self.workspace / "ayahos-core"
