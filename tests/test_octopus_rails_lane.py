@@ -15,7 +15,7 @@ class OctopusRailsLaneTests(unittest.TestCase):
         step = OCL.split('step "hq-rails-verification"', 1)[1]
         self.assertIn("is_required = true", step)
         self.assertIn("scripts/octopus/verify-ayahos-rails.sh", step)
-        self.assertIn('image = "ruby:4.0.10-slim"', step)
+        self.assertIn('image = "ruby:4.0.10"', step)
         self.assertIn('environments = ["development"]', step)
 
     def test_variables_are_prompts_without_committed_secrets(self):
