@@ -102,7 +102,11 @@ python3 scripts/verify-fly-budget-evidence.py --snapshot /private/fly-cost-evide
 ```
 
 The ceiling is explicit; pass zero only when the approved policy is no spend.
-A structural pass is neither independent authentication of the evidence nor a
+Duplicate JSON object keys at any depth are contradictory evidence and HOLD,
+even when they contain the same value. A structural pass is organization-only,
+not cryptographically bound to a specific candidate (`candidate_bound: false`);
+the operator must independently verify that the snapshot covers the proposed
+change. It is neither independent authentication of the evidence nor a
 provider-enforced budget cap or release approval. The tool cannot deploy, retry
 billing, change provider settings, or override Octopus or owner authorization.
 

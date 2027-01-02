@@ -110,5 +110,41 @@ class BudgetEvidenceTest(unittest.TestCase):
             self.assertNotIn("secret-looking-placeholder", result.stderr)
 
 
+    def test_cli_rejects_duplicate_invoice_budget_or_nested_keys_without_echo(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        normal = example(
+            observed_at=now.isoformat(), month=now.strftime("%Y-%m"),
+            accrued_cents=0, pending_cents=0, future_resources_cents=0, reserve_cents=0,
+        )
+        encoded = json.dumps(normal)
+        cases = (
+            encoded.replace('"invoice_clear": true', '"invoice_clear": false, "invoice_clear": true'),
+            encoded.replace('"pending_cents": 0', '"pending_cents": 10000, "pending_cents": 0'),
+            encoded.replace('"pending_cents": 0', '"pending_cents": 0, "pending_cents": 0'),
+            encoded.replace('"invoice_clear": true', r'"invoice_clear": false, "\u0069nvoice_clear": true'),
+            encoded.replace('"pending_cents": 0',
+                '"pending_cents": {"private-placeholder": 1, "private-placeholder": 2}'),
+        )
+        with tempfile.TemporaryDirectory() as td:
+            snapshot = Path(td) / "evidence.json"
+            command = [sys.executable, str(SCRIPT), "--snapshot", str(snapshot),
+                       "--organization", "test-org", "--ceiling-cents", "0"]
+            for raw in cases:
+                with self.subTest(raw=raw):
+                    snapshot.write_text(raw)
+                    result = subprocess.run(command, capture_output=True, text=True, check=False)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(result.stderr,
+                        "FLY COST EVIDENCE HOLD: duplicate JSON object key\n")
+                    self.assertNotIn("private-placeholder", result.stderr)
+            snapshot.write_text(encoded)
+            result = subprocess.run(command, capture_output=True, text=True, check=True)
+            outcome = json.loads(result.stdout)
+            self.assertEqual(outcome["projected_cents"], 0)
+            self.assertIs(outcome["candidate_bound"], False)
+            self.assertIs(outcome["release_authority"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

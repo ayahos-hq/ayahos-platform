@@ -37,6 +37,17 @@ class Decision:
     headroom_cents: int
 
 
+def _strict_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate names at every JSON object depth before schema evaluation."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            # The key itself may contain private evidence; never echo it.
+            raise EvidenceError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 def cents(value: object, field: str) -> int:
     if type(value) is not int or not 0 <= value <= MAX_CENTS:
         raise EvidenceError(f"invalid cents: {field}")
@@ -95,7 +106,10 @@ def main() -> int:
                         help="explicit operator-approved ceiling in USD cents")
     args = parser.parse_args()
     try:
-        snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
+        snapshot = json.loads(
+            args.snapshot.read_text(encoding="utf-8"),
+            object_pairs_hook=_strict_json_object,
+        )
         decision = evaluate(snapshot, organization=args.organization,
                             ceiling_cents=args.ceiling_cents,
                             now=datetime.now(timezone.utc))
@@ -108,6 +122,7 @@ def main() -> int:
         "projected_cents": decision.projected_cents,
         "ceiling_cents": decision.ceiling_cents,
         "headroom_cents": decision.headroom_cents,
+        "candidate_bound": False,
         "provider_hard_cap": False,
         "release_authority": False,
     }, sort_keys=True))
